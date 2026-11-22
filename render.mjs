@@ -2,7 +2,7 @@ import { chromium } from 'playwright';
 import { createServer } from 'vite';
 import fs from 'node:fs';
 
-const webRoot = new URL('./web/', import.meta.url).pathname;
+const webRoot = new URL('./', import.meta.url).pathname;
 const vite = await createServer({
   configFile: false,
   root: webRoot,
