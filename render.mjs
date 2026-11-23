@@ -1,7 +1,7 @@
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { createReadStream, existsSync, mkdirSync, rmSync } from "node:fs";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 
@@ -34,7 +34,7 @@ const server = createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
   const relative = normalize(pathname).replace(/^([/\\])+/, "");
   const file = resolve(ROOT, relative || "index.html");
-  if (!file.startsWith(ROOT) || !existsSync(file)) {
+  if (!(file === ROOT || file.startsWith(ROOT.endsWith(sep) ? ROOT : ROOT + sep)) || !existsSync(file)) {
     res.writeHead(404); res.end("Not Found"); return;
   }
   res.setHeader("Content-Type", mime[extname(file)] || "application/octet-stream");

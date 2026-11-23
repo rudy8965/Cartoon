@@ -1,3 +1,6 @@
 node_modules/
 frames/
 *.mp4
+out/
+ref/
+.DS_Store
