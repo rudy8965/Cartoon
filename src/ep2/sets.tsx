@@ -92,16 +92,15 @@ export const Kandang: React.FC<{ glow?: number; door?: number; sign?: boolean; c
       <Box size={[0.9, 0.5, 0.8]} pos={[2.3, 0.25, 1.4]} color="#b89a4a" />
       <Box size={[0.2, 1.6, 0.2]} pos={[-4.4, 0.8, 3.4]} color="#3a2a22" />
       <Box size={[0.2, 1.4, 0.2]} pos={[5.2, 0.7, 3.6]} color="#3a2a22" />
-      <Box size={[9.8, 0.1, 0.1]} pos={[0.4, 1.2, 3.5]} color="#3a2a22" />
-      {sign ? <Sign lines={["KANDANG", "BUBRAH"]} pos={[-1.6, 2.2, 2.8]} w={1.7} h={0.8} rotY={0.1} bg="#3a2a1c" fg="#c9b98a" /> : null}
-      {cow ? <Cow pos={[0, 0, -0.6]} rotY={Math.PI / 2 + 0.2} scale={1.15} color="#bdb8ae" /> : null}
+      {sign ? <Sign lines={["KANDANG", "BUBRAH"]} pos={[-2.1, 2.1, 2.7]} w={1.5} h={0.72} rotY={0.05} bg="#3a2a1c" fg="#c9b98a" /> : null}
+      {cow ? <Cow pos={[0, 0, -0.6]} rotY={0.15} scale={1.1} color="#8d8a80" /> : null}
       {/* sickly glow from inside */}
-      {glow > 0 ? <pointLight position={[0, 1.6, 0.8]} intensity={26 * flick} distance={9} decay={1.6} color="#8fe0b0" /> : null}
-      {glow > 0 ? <pointLight position={[0, 1.2, -1.2]} intensity={14 * flick} distance={7} decay={1.6} color="#d85a4a" /> : null}
+      {glow > 0 ? <pointLight position={[0, 1.8, 0.2]} intensity={8 * flick} distance={8} decay={1.6} color="#8fe0b0" /> : null}
+      {glow > 0 ? <pointLight position={[0, 1.2, -1.2]} intensity={5 * flick} distance={7} decay={1.6} color="#d85a4a" /> : null}
       {glow > 0 ? (
-        <mesh position={[0, 1.25, 2.4]} layers={LAYER_FX}>
+        <mesh position={[0, 1.25, 0.9]} layers={LAYER_FX}>
           <planeGeometry args={[2.0, 2.4]} />
-          <meshBasicMaterial color="#9fe8c0" transparent opacity={0.13 * flick} depthWrite={false} fog={false} />
+          <meshBasicMaterial color="#9fe8c0" transparent opacity={0.10 * flick} depthWrite={false} fog={false} />
         </mesh>
       ) : null}
     </group>

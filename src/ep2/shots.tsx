@@ -20,16 +20,16 @@ export const SHOTS: Record<number, Shot> = {
   1: { look: night, focus: 14, cam: { from: [-16, 6.5, 15], to: [-8, 3.4, 11], lookFrom: [2, 2, -3], lookTo: [4, 1.6, -3], fov: 52 },
     Body: B(() => <Village glow={0.0} />) },
   // 2 the barn is empty
-  2: { look: night, focus: 7, cam: { from: [1.5, 1.2, 7], to: [3.2, 1.45, 5.2], lookFrom: [4, 1.5, -2], fov: 50 },
+  2: { look: night, focus: 7, cam: { from: [1.5, 1.4, 8.5], to: [3.0, 1.5, 6.4], lookFrom: [4, 1.5, -2], fov: 50 },
     Body: B(() => <Village glow={0} door={0.5} />) },
   // 3 Jaka walks by
-  3: { look: night, focus: 9, cam: { from: [-5, 1.5, 9], to: [-1, 1.6, 8.6], lookFrom: [-4, 1.4, 3.5], lookTo: [0, 1.4, 3.5], fov: 48 },
+  3: { look: night, focus: 9, cam: { from: [-5.6, 1.5, 8.6], to: [0.9, 1.5, 8.6], lookFrom: [-6, 1.2, 3.5], lookTo: [0.5, 1.2, 3.5], fov: 48, ease: "linear" },
     Body: B((t, dur) => <Village glow={0}><Toon spec={C.jaka} pose={{ walk: 1, eyes: "dot", mouth: "flat" }} pos={[0, 0, 3.5]} path={{ from: [-6, 0, 3.5], to: [0.5, 0, 3.5], start: 0, end: dur }} /></Village>) },
   // 4 he hears something
   4: { look: night, focus: 4.5, cam: { from: [-2.6, 1.4, 7.5], to: [-1.6, 1.55, 6.2], lookFrom: [-1, 1.4, 3.5], fov: 44 },
     Body: B((t) => <Village glow={interpolate(t, [2.5, 4.2], [0, 0.6], clamp)}><Toon spec={C.jaka} pose={{ eyes: "wide", mouth: "o", armL: "up", look: 1 }} pos={J} /></Village>) },
   // 5 the voice: "Jaka... bukakan pintu, Nak..."
-  5: { look: night, focus: 4, cam: { from: [3, 1.6, 2.6], to: [3.7, 1.6, 1.2], lookFrom: [4, 1.5, -3], fov: 50 },
+  5: { look: night, focus: 4, cam: { from: [4, 1.5, 4.6], to: [4, 1.5, 2.6], lookFrom: [4, 1.4, -2], fov: 46 },
     Body: B((t) => <Village glow={1.0} door={0.5 + 0.12 * Math.sin(t * 5)} />) },
   // 6 Jaka sees a figure in the doorway (over the shoulder)
   6: { look: night, focus: 7, cam: { from: [-1, 1.9, 6.8], to: [0.8, 1.8, 5.8], lookFrom: [3.6, 1.4, -0.8], fov: 46 },
@@ -47,17 +47,17 @@ export const SHOTS: Record<number, Shot> = {
       </Village>
     )) },
   // 8 the face: black, empty eyes, too-wide smile
-  8: { look: night, focus: 1.8, cam: { from: [4, 1.7, 1.2], to: [4, 1.68, 0.5], lookFrom: [4, 1.62, -1.2], fov: 30 },
+  8: { look: night, focus: 1.8, cam: { from: [4, 1.36, 1.2], to: [4, 1.34, 0.6], lookFrom: [4, 1.3, -1.2], fov: 30 },
     Body: B(() => (
       <Village glow={1.2}>
         <Toon spec={C.ayahHantu} pose={{ eyes: "dot", mouth: "grin" }} pos={[4, 0, -1.2]} light={0.25} />
       </Village>
     )) },
   // 9 Jaka runs
-  9: { look: night, focus: 7, cam: { from: [-1, 1.4, 7.5], to: [-6, 1.5, 7.2], lookFrom: [1, 1.2, 3.5], lookTo: [-8, 1.2, 3.5], fov: 50 },
+  9: { look: night, focus: 7, cam: { from: [2.4, 1.4, 8.6], to: [-5.6, 1.4, 8.6], lookFrom: [2, 1.2, 3.5], lookTo: [-6, 1.2, 3.5], fov: 50, ease: "linear" },
     Body: B((t, dur) => (
       <Village glow={0.9}>
-        <Toon spec={C.jaka} pose={{ walk: 2.4, eyes: "wide", mouth: "o", armL: "up", armR: "up" }} pos={[0, 0, 3.5]} path={{ from: [3, 0, 3.5], to: [-12, 0, 3.5], start: 0, end: dur }} />
+        <Toon spec={C.jaka} pose={{ walk: 2.4, eyes: "wide", mouth: "o", armL: "up", armR: "up" }} pos={[0, 0, 3.5]} path={{ from: [2, 0, 3.5], to: [-6, 0, 3.5], start: 0, end: dur }} />
       </Village>
     )) },
   // 10 the voice keeps following
@@ -69,7 +69,7 @@ export const SHOTS: Record<number, Shot> = {
       </Village>
     )) },
   // 11 "Jaka... saiki giliranmu manggon kene..."
-  11: { look: night, focus: 2.6, cam: { from: [4, 1.0, 1.6], to: [4, 1.2, 0.9], lookFrom: [4, 1.55, -1.6], fov: 40 },
+  11: { look: night, focus: 2.6, cam: { from: [4, 0.9, 1.6], to: [4, 1.05, 0.9], lookFrom: [4, 1.35, -1.6], fov: 40 },
     Body: B(() => (
       <Village glow={1.5} door={1.0}>
         <Toon spec={C.ayahHantu} pose={{ eyes: "dot", mouth: "grin" }} pos={[4, 0, -1.6]} light={0.22} />
