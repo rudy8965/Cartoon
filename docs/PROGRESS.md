@@ -1,11 +1,12 @@
 # RH CARTOON STUDIO — Progress
 
-Branch kerja: `v4/dev` (main tidak disentuh). Diperbarui: 2026-11-23 (Sesi 2)
+Branch: `main` = V4 (sudah digabung dari `v4/dev`). Cadangan sebelum V4: `backup/main-pre-v4`. Diperbarui: 2026-11-23 (Sesi 2)
 
 ## Status
 - Sesi 1: audit repo (lihat bug di bawah).
 - Sesi 2: paket `animated-shorts` (Remotion + three.js + Kokoro) digabung ke branch `v4/dev`.
-- **Belum ada MP4 yang dirender dan diuji.** Chromium tidak bisa diunduh di sandbox Claude, jadi render nyata harus lewat GitHub Actions.
+- Preview Short 3 dtk berhasil dirender di Actions (540x960, 30 fps, h264+aac). Cek visual/audio oleh Claude belum dilakukan.
+- **Render penuh (Short dan Long) belum dijalankan, QA penuh belum teruji di Actions.**
 
 ## Bug audit yang sudah diperbaiki
 1. `SRC/` vs `./src/main.js` (case-sensitive di Linux) -> scene lama dipindah ke `src/legacy/main.js`, `index.html` diperbarui.
@@ -23,10 +24,22 @@ Branch kerja: `v4/dev` (main tidak disentuh). Diperbarui: 2026-11-23 (Sesi 2)
 ## Hasil uji sesi 2
 - `npm install`: OK. `npx tsc --noEmit`: OK (0 error).
 - `qa.py`: lulus pada video sintetis benar, gagal pada video yang dipotong.
-- Render Remotion: BELUM diuji (Chrome tidak bisa diunduh di sandbox).
+- Actions run 1 gagal: `@remotion/google-fonts` versi ^ tidak sama dengan `remotion` -> sudah di-pin 4.0.534.
+- Actions run 2 (preview Short): sukses.
+- Chrome tidak bisa diunduh di sandbox Claude, jadi render hanya lewat Actions.
+
+## Cara memakai
+- GitHub > Actions > Render > Run workflow: pilih `Short` atau `Long`, `preview` aktif (3 dtk) atau nonaktif (penuh + QA).
+- Hasil MP4: halaman run > Artifacts. Ringkasan dan ekor log otomatis muncul sebagai komentar di commit.
+- Lokal: `npm install`, lalu `npm run stills -- 1 2 3`, `npm run short`, `npm run long`, `npm run qa -- out/short.mp4 ...`.
+
+## Catatan untuk sesi berikutnya (Claude)
+- Claude tidak bisa membaca log/artifact Actions langsung (di server yang diblokir sandbox); baca komentar commit lewat API.
+- Token GitHub tidak disimpan di repo. Minta token baru bila perlu push/dispatch, dan cabut setelah selesai.
+- Render penuh di CPU lambat (SwiftShader). Perkirakan puluhan menit sampai jam untuk Short penuh; Long lebih lama.
 
 ## Langkah berikutnya
-1. Push branch `v4/dev`, jalankan Actions "Render" dengan `preview=true`, unduh artifact, periksa.
+1. Periksa visual preview (usulan: workflow menyimpan still ke repo agar Claude bisa melihatnya).
 2. Jika preview OK, jalankan `preview=false` untuk Short, QA otomatis harus hijau. Lalu Long.
 3. Periksa stills visual (`npm run stills -- 1 2 3`) sebelum render penuh.
 4. Buat episode baru (`episodes/ep2`, `src/ep2`) lewat alur di `.claude/skills/animated-shorts/SKILL.md`.
