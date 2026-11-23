@@ -8,7 +8,8 @@ import { C } from "./cast";
 
 export type Shot = { look: Look; cam: CamKeys; focus: number; Body: React.FC<{ dur: number }> };
 const useT = () => { const f = useCurrentFrame(); const { fps } = useVideoConfig(); return f / fps; };
-const B = (fn: (t: number, dur: number) => React.ReactNode): React.FC<{ dur: number }> => ({ dur }) => { const t = useT(); return <>{fn(t, dur)}</>; };
+// fn gets t and dur in SECONDS (Stage passes dur in frames)
+const B = (fn: (t: number, dur: number) => React.ReactNode): React.FC<{ dur: number }> => ({ dur }) => { const t = useT(); const { fps } = useVideoConfig(); return <>{fn(t, dur / fps)}</>; };
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 const night = nightLook();

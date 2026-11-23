@@ -1,0 +1,120 @@
+name: Render penuh (paralel)
+on:
+  workflow_dispatch:
+    inputs:
+      comp: { description: "Short2 (ep2), Short (ep1), Long (ep1 16:9)", default: "Short2" }
+      chunks: { description: "Jumlah potongan paralel", default: "16" }
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.p.outputs.matrix }}
+      frames: ${{ steps.p.outputs.frames }}
+      timing: ${{ steps.p.outputs.timing }}
+      tail: ${{ steps.p.outputs.tail }}
+      voice: ${{ steps.p.outputs.voice }}
+      mix: ${{ steps.p.outputs.mix }}
+      w: ${{ steps.p.outputs.w }}
+      h: ${{ steps.p.outputs.h }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json, math
+          comp = "${{ inputs.comp }}"; n = int("${{ inputs.chunks }}")
+          cfg = {"Short2": ("ep2", 0.7, 1080, 1920), "Short": ("ep1", 0.7, 1080, 1920), "Long": ("ep1long", 1.2, 1920, 1080)}
+          ep, tail, w, h = cfg[comp]
+          total = json.load(open(f"episodes/{ep}/timing.json"))["total"]
+          frames = math.ceil((total + tail) * 30)
+          size = math.ceil(frames / n)
+          inc = [{"i": i, "a": i * size, "b": min(frames, (i + 1) * size) - 1} for i in range(n) if i * size < frames]
+          print("matrix=" + json.dumps({"include": inc}))
+          print(f"frames={frames}\ntiming=episodes/{ep}/timing.json\ntail={tail}\nvoice=public/{ep}/voice.wav\nmix=public/{ep}/mix.wav\nw={w}\nh={h}")
+          PY
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Library sistem untuk Chrome
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0t64 libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libatk-bridge2.0-0t64 libcups2t64
+      - run: npm ci
+      - name: Render potongan ${{ matrix.i }} (frame ${{ matrix.a }}-${{ matrix.b }})
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts ${{ inputs.comp }} out/chunk-$(printf %02d ${{ matrix.i }}).mp4 --codec=h264 --crf=18 --gl=swangle --concurrency=3 --muted --frames=${{ matrix.a }}-${{ matrix.b }} 2>&1 | tail -n 40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.i }}
+          path: out/chunk-*.mp4
+          retention-days: 2
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: chunks
+      - name: Gabung potongan + audio
+        run: |
+          mkdir -p out
+          ls chunks/*.mp4 | sort | sed "s#^#file '$PWD/#; s#\$#'#" > list.txt
+          cat list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy video.mp4
+          ffmpeg -v error -y -i video.mp4 -i ${{ needs.plan.outputs.mix }} -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -movflags +faststart out/final.mp4
+      - name: QA
+        run: |
+          set -o pipefail
+          python3 scripts/qa.py out/final.mp4 --width ${{ needs.plan.outputs.w }} --height ${{ needs.plan.outputs.h }} --fps 30 --timing ${{ needs.plan.outputs.timing }} --tail ${{ needs.plan.outputs.tail }} --voice ${{ needs.plan.outputs.voice }} 2>&1 | tee qa.log
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 out/final.mp4 | tee -a qa.log
+          echo "frame diharapkan: ${{ needs.plan.outputs.frames }}" | tee -a qa.log
+      - name: Contact sheet
+        if: always()
+        run: ffmpeg -v error -y -i out/final.mp4 -vf "fps=1/5,scale=270:480,tile=6x3" -frames:v 1 sheet.png || true
+      - name: Release (MP4 bisa diunduh)
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.comp }}-run${{ github.run_number }}"
+          gh release create "$TAG" out/final.mp4 --title "$TAG" --notes "Render penuh ${{ inputs.comp }}. QA lulus." --target ${{ github.sha }} | tee release.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: final-${{ inputs.comp }}
+          path: out/final.mp4
+      - name: Laporan ke komentar commit
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS: ${{ job.status }}
+        run: |
+          { echo "## Render penuh ${{ inputs.comp }}: $STATUS"; echo '```'; cat qa.log 2>&1; echo '```'; echo; cat release.txt 2>/dev/null; } > report.md
+          jq -Rs '{body: .[0:60000]}' report.md > body.json
+          curl -s -o /dev/null -w "komentar HTTP %{http_code}\n" -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${{ github.repository }}/commits/${{ github.sha }}/comments" -d @body.json
+      - name: Simpan sheet ke ci-stills
+        if: always()
+        run: |
+          mkdir -p /tmp/pub && cp sheet.png qa.log /tmp/pub/ 2>/dev/null || true
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout --orphan ci-stills; git rm -rf . >/dev/null 2>&1 || true; git clean -fdxq
+          cp /tmp/pub/* . 2>/dev/null || true
+          git add -A && git commit -m "sheet ${{ inputs.comp }} run ${{ github.run_number }}" && git push -f origin ci-stills
