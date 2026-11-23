@@ -28,17 +28,35 @@ Branch: `main` = V4 (sudah digabung dari `v4/dev`). Cadangan sebelum V4: `backup
 - Actions run 2 (preview Short): sukses.
 - Chrome tidak bisa diunduh di sandbox Claude, jadi render hanya lewat Actions.
 
+## Episode 2 — "Kandang Bubrah" (horor, Short 9:16) — SELESAI & DIUJI
+- Voice-over: file unggahan pengguna (`public/ep2/voice.wav`, 61,48 dtk). Naskah: `episodes/ep2/script.txt`.
+- Penyelarasan naskah-audio: `python3 scripts/align.py ep2` (deteksi jeda + DP; tanpa TTS) -> `timing.json`, `shots.json`.
+- Audio: `node scripts/sound.mjs ep2` (angin/ruang + SFX knock/shimmer/thump/whoosh, tanpa musik) -> `mix.wav`.
+- Adegan: `src/ep2/` (sets: desa malam, Kandang Bubrah, sapi dari kotak; cast: Jaka, ayah, hantu). Engine: opsi `ghost` di `draw.ts` (wajah hitam, mata kosong, senyum lebar).
+- Hasil render penuh: Release `Short2-run1` (MP4 51,5 MB): https://github.com/rudy8965/Cartoon/releases/tag/Short2-run1
+- QA otomatis lulus: h264 1080x1920 30 fps, 62,200 dtk (= VO 61,48 + tail 0,7), 1866 frame, audio ada, frame hitam 0 dtk.
+- Uji manual Claude: audio MP4 berkorelasi 0,996 dengan voice asli (offset 0), 6 frame kunci dan contact sheet diperiksa. Belum diperiksa: semua frame, dan kualitas SFX/ambience secara pendengaran.
+- Batasan diketahui: karakter adalah kartu 2D (billboard); sapi masih blok sederhana; puncak audio -0,07 dBFS (nyaris clipping); tidak ada versi Long untuk ep2.
+
+## Alur render (terbaru)
+- Cek visual cepat: Actions > Stills (hasil di branch `ci-stills`, bisa dilihat Claude lewat API).
+- Render penuh: Actions > "Render penuh (paralel)" (comp `Short2`/`Short`/`Long`, 16 potongan) -> gabung + audio + QA -> Release + komentar commit.
+- Render lama satu-job (`Render`) tetap ada untuk preview 3 dtk.
+- Waktu: Short2 penuh ±10 menit (16 job paralel).
+
 ## Cara memakai
 - GitHub > Actions > Render > Run workflow: pilih `Short` atau `Long`, `preview` aktif (3 dtk) atau nonaktif (penuh + QA).
 - Hasil MP4: halaman run > Artifacts. Ringkasan dan ekor log otomatis muncul sebagai komentar di commit.
 - Lokal: `npm install`, lalu `npm run stills -- 1 2 3`, `npm run short`, `npm run long`, `npm run qa -- out/short.mp4 ...`.
 
 ## Catatan untuk sesi berikutnya (Claude)
+- raw.githubusercontent.com di-cache: ambil still lewat `api.github.com/.../contents/<file>?ref=ci-stills` dengan header `Accept: application/vnd.github.raw`.
+- Durasi `dur` di Stage dalam FRAME; helper `B` di `src/ep2/shots.tsx` sudah mengonversi ke detik.
 - Claude tidak bisa membaca log/artifact Actions langsung (di server yang diblokir sandbox); baca komentar commit lewat API.
 - Token GitHub tidak disimpan di repo. Minta token baru bila perlu push/dispatch, dan cabut setelah selesai.
 - Render penuh di CPU lambat (SwiftShader). Perkirakan puluhan menit sampai jam untuk Short penuh; Long lebih lama.
 
-## Langkah berikutnya
+## Langkah berikutnya (ep1/umum)
 1. Periksa visual preview (usulan: workflow menyimpan still ke repo agar Claude bisa melihatnya).
 2. Jika preview OK, jalankan `preview=false` untuk Short, QA otomatis harus hijau. Lalu Long.
 3. Periksa stills visual (`npm run stills -- 1 2 3`) sebelum render penuh.
