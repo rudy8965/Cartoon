@@ -62,7 +62,7 @@ export const Crowd: React.FC<{ t: number; hi?: number }> = ({ t, hi = 13 }) => {
 };
 
 // The lab. Partition wall at z = -2.6 with a window (x -1.2..1.6, y 1.2..2.7). Learner's chair behind the window at (0.4, 0, -4.2).
-export const Lab: React.FC<{ level?: number; lever?: number; dim?: number; chair?: boolean; children?: React.ReactNode }> = ({ level = 0, lever = 0, dim = 1, chair = true, children }) => {
+export const Lab: React.FC<{ level?: number; lever?: number; dim?: number; chair?: boolean; gen?: boolean; children?: React.ReactNode }> = ({ level = 0, lever = 0, dim = 1, chair = true, gen = true, children }) => {
   const wall = painted("#6a7f7a", [6, 2], 600);
   const wall2 = painted("#7a7a68", [6, 2], 600);
   return (
@@ -71,20 +71,19 @@ export const Lab: React.FC<{ level?: number; lever?: number; dim?: number; chair
       {/* partition wall with window */}
       <Box size={[6.2, 5, 0.25]} pos={[-4.7, 2.5, -2.6]} map={wall} />
       <Box size={[6.2, 5, 0.25]} pos={[4.7, 2.5, -2.6]} map={wall} />
-      <Box size={[2.8, 1.2, 0.25]} pos={[0.2, 0.6, -2.6]} map={wall} />
-      <Box size={[2.8, 2.3, 0.25]} pos={[0.2, 3.85, -2.6]} map={wall} />
-      <mesh position={[0.2, 1.95, -2.62]}><planeGeometry args={[2.8, 1.5]} /><meshStandardMaterial color="#bcd4e0" transparent opacity={0.12} roughness={0.1} depthWrite={false} /></mesh>
-      <Box size={[0.08, 1.5, 0.12]} pos={[-1.2, 1.95, -2.5]} color="#2a2a2e" />
-      <Box size={[0.08, 1.5, 0.12]} pos={[1.6, 1.95, -2.5]} color="#2a2a2e" />
-      <Box size={[2.9, 0.1, 0.2]} pos={[0.2, 1.17, -2.5]} color="#2a2a2e" />
+      <Box size={[2.8, 0.7, 0.25]} pos={[0.2, 0.35, -2.6]} map={wall} />
+      <Box size={[2.8, 2.5, 0.25]} pos={[0.2, 3.75, -2.6]} map={wall} />
+      <mesh position={[0.2, 1.6, -2.62]}><planeGeometry args={[2.8, 1.8]} /><meshStandardMaterial color="#bcd4e0" transparent opacity={0.12} roughness={0.1} depthWrite={false} /></mesh>
+      <Box size={[0.08, 1.8, 0.12]} pos={[-1.2, 1.6, -2.5]} color="#2a2a2e" />
+      <Box size={[0.08, 1.8, 0.12]} pos={[1.6, 1.6, -2.5]} color="#2a2a2e" />
+      <Box size={[2.9, 0.1, 0.2]} pos={[0.2, 0.72, -2.5]} color="#2a2a2e" />
       {/* learner room */}
       <Box size={[16, 5, 0.25]} pos={[0, 2.5, -6.4]} map={wall2} />
       <Box size={[0.25, 5, 4]} pos={[-5.2, 2.5, -4.4]} map={wall2} />
       <Box size={[0.25, 5, 4]} pos={[5.2, 2.5, -4.4]} map={wall2} />
       {chair ? <Chair pos={[0.4, 0, -4.2]} /> : null}
-      <Chair pos={[-0.8, 0, -0.5]} />
       {/* front room desk + generator */}
-      <Generator level={level} lever={lever} />
+      {gen ? <Generator level={level} lever={lever} /> : null}
       {/* lamp */}
       <Box size={[1.6, 0.1, 0.5]} pos={[-1, 4.6, 0]} color="#f4f0e0" emissive="#fff6dc" emissiveIntensity={1.4 * dim} shadow={false} />
       <pointLight position={[-1.2, 4.2, 0.6]} intensity={40 * dim} distance={16} decay={1.6} color="#f0ecdc" />
