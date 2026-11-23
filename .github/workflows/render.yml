@@ -45,9 +45,9 @@ jobs:
             echo "W=1080" >> $GITHUB_ENV; echo "H=1920" >> $GITHUB_ENV
           fi
           if [ "${{ inputs.preview }}" = "true" ]; then
-            npx remotion render src/index.ts ${{ inputs.composition }} out/preview.mp4 --codec=h264 --crf=23 --gl=swangle --frames=0-89 --scale=0.5
+            npx remotion render src/index.ts ${{ inputs.composition }} out/preview.mp4 --codec=h264 --crf=23 --gl=swangle --timeout=180000 --frames=0-89 --scale=0.5
           else
-            npx remotion render src/index.ts ${{ inputs.composition }} out/final.mp4 --codec=h264 --crf=18 --gl=swangle
+            npx remotion render src/index.ts ${{ inputs.composition }} out/final.mp4 --codec=h264 --crf=18 --gl=swangle --timeout=180000
           fi
       - name: QA (video penuh saja)
         if: ${{ !inputs.preview }}

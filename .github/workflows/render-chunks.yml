@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       comp: { description: "Short3 (ep3), Short2 (ep2), Short (ep1), Long (ep1 16:9)", default: "Short2" }
-      chunks: { description: "Jumlah potongan paralel", default: "16" }
+      chunks: { description: "Jumlah potongan paralel (32 untuk video >1,5 menit)", default: "16" }
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -52,7 +52,7 @@ jobs:
       - name: Render potongan ${{ matrix.i }} (frame ${{ matrix.a }}-${{ matrix.b }})
         run: |
           mkdir -p out
-          npx remotion render src/index.ts ${{ inputs.comp }} out/chunk-$(printf %02d ${{ matrix.i }}).mp4 --codec=h264 --crf=18 --gl=swangle --concurrency=3 --muted --frames=${{ matrix.a }}-${{ matrix.b }} 2>&1 | tail -n 40
+          npx remotion render src/index.ts ${{ inputs.comp }} out/chunk-$(printf %02d ${{ matrix.i }}).mp4 --codec=h264 --crf=18 --gl=swangle --concurrency=3 --timeout=180000 --muted --frames=${{ matrix.a }}-${{ matrix.b }} 2>&1 | tail -n 40
       - uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ matrix.i }}
