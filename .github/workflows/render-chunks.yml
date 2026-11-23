@@ -2,7 +2,7 @@ name: Render penuh (paralel)
 on:
   workflow_dispatch:
     inputs:
-      comp: { description: "Short2 (ep2), Short (ep1), Long (ep1 16:9)", default: "Short2" }
+      comp: { description: "Short3 (ep3), Short2 (ep2), Short (ep1), Long (ep1 16:9)", default: "Short2" }
       chunks: { description: "Jumlah potongan paralel", default: "16" }
 jobs:
   plan:
@@ -23,7 +23,7 @@ jobs:
           python3 - <<'PY' >> $GITHUB_OUTPUT
           import json, math
           comp = "${{ inputs.comp }}"; n = int("${{ inputs.chunks }}")
-          cfg = {"Short2": ("ep2", 0.7, 1080, 1920), "Short": ("ep1", 0.7, 1080, 1920), "Long": ("ep1long", 1.2, 1920, 1080)}
+          cfg = {"Short3": ("ep3", 0.7, 1080, 1920), "Short2": ("ep2", 0.7, 1080, 1920), "Short": ("ep1", 0.7, 1080, 1920), "Long": ("ep1long", 1.2, 1920, 1080)}
           ep, tail, w, h = cfg[comp]
           total = json.load(open(f"episodes/{ep}/timing.json"))["total"]
           frames = math.ceil((total + tail) * 30)
