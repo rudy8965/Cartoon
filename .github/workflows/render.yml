@@ -3,9 +3,9 @@ on:
   workflow_dispatch:
     inputs:
       composition:
-        description: "Short (9:16) atau Long (16:9)"
+        description: "Short (ep1 9:16), Short2 (ep2 Kandang Bubrah 9:16), Long (ep1 16:9)"
         type: choice
-        options: [Short, Long]
+        options: [Short, Short2, Long]
         default: Short
       preview:
         description: "Preview 3 detik setengah resolusi (tanpa render penuh)"
@@ -37,6 +37,9 @@ jobs:
           if [ "${{ inputs.composition }}" = "Long" ]; then
             echo "TIMING=episodes/ep1long/timing.json" >> $GITHUB_ENV; echo "VOICE=public/ep1long/voice.wav" >> $GITHUB_ENV; echo "TAIL=1.2" >> $GITHUB_ENV
             echo "W=1920" >> $GITHUB_ENV; echo "H=1080" >> $GITHUB_ENV
+          elif [ "${{ inputs.composition }}" = "Short2" ]; then
+            echo "TIMING=episodes/ep2/timing.json" >> $GITHUB_ENV; echo "VOICE=public/ep2/voice.wav" >> $GITHUB_ENV; echo "TAIL=0.7" >> $GITHUB_ENV
+            echo "W=1080" >> $GITHUB_ENV; echo "H=1920" >> $GITHUB_ENV
           else
             echo "TIMING=episodes/ep1/timing.json" >> $GITHUB_ENV; echo "VOICE=public/ep1/voice.wav" >> $GITHUB_ENV; echo "TAIL=0.7" >> $GITHUB_ENV
             echo "W=1080" >> $GITHUB_ENV; echo "H=1920" >> $GITHUB_ENV

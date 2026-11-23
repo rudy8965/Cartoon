@@ -14,6 +14,7 @@ export type ToonSpec = {
   hair?: string; moustache?: boolean; whiskers?: boolean; beard?: boolean; glasses?: boolean;
   height?: number; // 0.6 (child) .. 1.0
   wide?: number; // body width factor
+  ghost?: boolean; // black face, empty eyes, too-wide smile
 };
 export type ToonPose = {
   t: number; // seconds (drives blink, idle, walk)
@@ -174,7 +175,7 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
   if (front(p.armR ?? "down")) { drawArm(aR); }
 
   // ---- head ----
-  g.fillStyle = "#fbfaf6"; g.strokeStyle = INK; g.lineWidth = 10;
+  g.fillStyle = s.ghost ? "#0c0a10" : "#fbfaf6"; g.strokeStyle = INK; g.lineWidth = 10;
   g.beginPath(); g.ellipse(hx, headY, headR * 1.04, headR, 0, 0, Math.PI * 2); g.fill(); g.stroke();
   // soft cheek shade
   const sh = g.createRadialGradient(hx - headR * 0.3, headY - headR * 0.4, headR * 0.2, hx, headY, headR * 1.05);
@@ -206,6 +207,7 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
   g.fillStyle = INK; g.strokeStyle = INK;
   for (const side of [-1, 1]) {
     const x = hx + side * ex + look;
+    if (s.ghost) { g.fillStyle = "#eceaf2"; g.beginPath(); g.ellipse(x, ey, 13, 18, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = INK; continue; }
     if (eyes === "closed") { g.lineWidth = 6; g.beginPath(); g.moveTo(x - 13, ey); g.lineTo(x + 13, ey); g.stroke(); }
     else if (eyes === "happy") { g.lineWidth = 6; g.beginPath(); g.arc(x, ey + 6, 12, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
     else if (eyes === "wide") { g.fillStyle = "#fff"; g.lineWidth = 5; g.beginPath(); g.arc(x, ey, 20, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = INK; g.beginPath(); g.arc(x + look * 0.5, ey, 8, 0, Math.PI * 2); g.fill(); }
@@ -236,7 +238,8 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
   const my = headY + headR * (s.moustache ? 0.52 : 0.42);
   g.lineWidth = 6; g.strokeStyle = INK; g.fillStyle = "#6b1e1e";
   g.beginPath();
-  if (mouth === "smile") { g.arc(hx, my - 14, 18, Math.PI * 0.2, Math.PI * 0.8); g.stroke(); }
+  if (s.ghost) { g.fillStyle = "#f1eee6"; g.lineWidth = 5; g.beginPath(); g.moveTo(hx - headR * 0.82, my - 18); g.quadraticCurveTo(hx, my + 46, hx + headR * 0.82, my - 18); g.quadraticCurveTo(hx, my + 6, hx - headR * 0.82, my - 18); g.closePath(); g.fill(); g.stroke(); }
+  else if (mouth === "smile") { g.arc(hx, my - 14, 18, Math.PI * 0.2, Math.PI * 0.8); g.stroke(); }
   else if (mouth === "grin") { g.moveTo(hx - 24, my - 6); g.quadraticCurveTo(hx, my + 22, hx + 24, my - 6); g.closePath(); g.fill(); g.stroke(); }
   else if (mouth === "open") { g.ellipse(hx, my, 13, 11, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
   else if (mouth === "o") { g.ellipse(hx, my, 9, 12, 0, 0, Math.PI * 2); g.fill(); g.stroke(); }
