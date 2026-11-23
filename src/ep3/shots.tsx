@@ -51,7 +51,7 @@ export const SHOTS: Record<number, Shot> = {
   7: { look: lab, focus: 6.4, cam: { from: [0.4, 1.35, 2.4], to: [0.4, 1.35, 1.6], lookFrom: [0.4, 1.3, -4.2], fov: 34 },
     Body: B(() => (
       <Lab>
-        <Sign lines={["AKTOR"]} pos={[0.4, 3.4, -6.2]} w={2.2} h={0.9} bg="#3a2a1c" fg="#f1e3b0" />
+        <Sign lines={["AKTOR"]} pos={[0.4, 2.3, -6.2]} w={1.8} h={0.7} bg="#3a2a1c" fg="#f1e3b0" />
         <Toon spec={C.aktor} pose={{ sit: true, eyes: "happy", mouth: "grin", armR: "wave" }} pos={[0.4, 0.14, -4.2]} />
       </Lab>
     )) },
@@ -73,7 +73,7 @@ export const SHOTS: Record<number, Shot> = {
       </Lab>
     )) },
   14: { look: lab, focus: 3.6, cam: { from: [0.6, 1.6, 3.8], to: [0.6, 1.6, 3.0], lookFrom: [0.6, 1.3, -0.2], fov: 42 },
-    Body: B(() => <Lab level={27}><Toon spec={C.peneliti} pose={{ eyes: "half", mouth: "flat", armL: "cross", armR: "cross" }} pos={[1.1, 0, -0.6]} /><Toon spec={C.peserta} pose={{ eyes: "wide", mouth: "o", look: 1 }} pos={[0.0, 0.1, 0.5]} /></Lab>) },
+    Body: B(() => <Lab level={27}><Toon spec={C.peneliti} pose={{ eyes: "half", mouth: "flat", armL: "cross", armR: "cross" }} pos={[1.1, 0, -0.6]} /><Toon spec={C.peserta} pose={{ eyes: "wide", mouth: "o", look: 1 }} pos={[0.3, 0.1, 0.5]} /></Lab>) },
   15: { look: lab, focus: 3, cam: { from: [1.0, 1.5, 2.0], to: [1.0, 1.55, 1.3], lookFrom: [1.0, 1.4, -0.6], fov: 32 },
     Body: B(() => <Lab level={27}><Toon spec={C.peneliti} pose={{ eyes: "half", talk: true, armL: "cross", armR: "cross" }} pos={E} /></Lab>) },
   16: { look: dark, focus: 3.4, cam: { from: [-2.4, 1.5, 3.4], to: [-2.4, 1.5, 2.6], lookFrom: [-2.4, 1.4, -0.6], fov: 40 },
@@ -105,14 +105,14 @@ export const SHOTS: Record<number, Shot> = {
         <Toon spec={C.peneliti} pose={{ eyes: "half", mouth: "flat", armL: "cross", armR: "cross" }} pos={[0.9, 0, 1.4]} />
       </Lab>
     )) },
-  22: { look: lab, focus: 3.6, cam: { from: [0.5, 1.5, 3.8], to: [0.5, 1.5, 3.0], lookFrom: [0.5, 1.3, 0.5], fov: 44 },
+  22: { look: lab, focus: 3.6, cam: { from: [0.5, 1.5, 5.2], to: [0.5, 1.5, 4.4], lookFrom: [0.5, 1.3, 0.5], fov: 44 },
     Body: B(() => (
       <Lab level={29}>
-        <Toon spec={C.peneliti} pose={{ eyes: "half", mouth: "flat", armR: "point", armL: "cross" }} pos={[-0.2, 0, 0.3]} />
-        <Toon spec={C.peserta} pose={{ eyes: "sad", mouth: "o", armL: "shrug", armR: "shrug" }} pos={[1.2, 0.1, 0.8]} />
+        <Toon spec={C.peneliti} pose={{ eyes: "half", mouth: "flat", armR: "point", armL: "cross" }} pos={[0.0, 0, 0.3]} />
+        <Toon spec={C.peserta} pose={{ eyes: "sad", mouth: "o", armL: "shrug", armR: "shrug" }} pos={[1.0, 0.1, 0.8]} />
       </Lab>
     )) },
-  23: { look: dark, focus: 3.0, cam: { from: [-1.5, 1.6, 3.6], to: [-1.5, 1.55, 2.9], lookFrom: [-1.5, 1.3, 0.0], fov: 46 },
+  23: { look: dark, focus: 3.0, cam: { from: [-1.3, 1.6, 3.8], to: [-1.3, 1.55, 3.1], lookFrom: [-1.3, 1.3, 0.0], fov: 46 },
     Body: B((t) => <Lab dim={0.6} level={30} lever={interpolate(t, [1, 3.5], [0, 0.5], cl)}><Toon spec={C.peserta} pose={{ eyes: "sad", mouth: "frown", armR: "hold" }} pos={[-1.1, 0.1, 0.9]} /></Lab>) },
   24: { look: dark, focus: 6, cam: { from: [-2.4, 2.2, 6.0], to: [-2.4, 1.8, 4.4], lookFrom: [-2.4, 1.2, -0.6], fov: 44 },
     Body: B(() => <Lab dim={0.4} level={30} />) },
