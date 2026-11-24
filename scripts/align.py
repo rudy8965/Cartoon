@@ -8,14 +8,21 @@ ep = sys.argv[1] if len(sys.argv) > 1 else "ep2"
 wav = f"public/{ep}/voice.wav"
 lines = [l.strip() for l in open(f"episodes/{ep}/script.txt", encoding="utf8") if l.strip()]
 total = float(subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","csv=p=0",wav],capture_output=True,text=True).stdout)
-log = subprocess.run(["ffmpeg","-v","info","-i",wav,"-af","silencedetect=n=-38dB:d=0.35","-f","null","-"],capture_output=True,text=True).stderr
-ss = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", log)]
-se = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", log)]
-segs, cur = [], 0.0
-for a in ss:
-    if a - cur > 0.15: segs.append([cur, a])
-    cur = se[ss.index(a)] if ss.index(a) < len(se) else total
-if total - cur > 0.15: segs.append([cur, total])
+def find_segments(d, noise):
+    log = subprocess.run(["ffmpeg","-v","info","-i",wav,"-af",f"silencedetect=n={noise}dB:d={d}","-f","null","-"],capture_output=True,text=True).stderr
+    ss = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", log)]
+    se = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", log)]
+    segs, cur = [], 0.0
+    for i, a in enumerate(ss):
+        if a - cur > 0.15: segs.append([cur, a])
+        cur = se[i] if i < len(se) else total
+    if total - cur > 0.15: segs.append([cur, total])
+    return segs
+segs = []
+for d, noise in [(0.35,-38),(0.28,-38),(0.22,-38),(0.18,-36),(0.14,-34),(0.12,-32)]:
+    segs = find_segments(d, noise)
+    print(f"jeda>={d}s, ambang {noise}dB -> {len(segs)} segmen")
+    if len(segs) >= len(lines): break
 n, m = len(segs), len(lines)
 print(f"{n} segmen suara, {m} baris naskah, total {total:.2f}s")
 if n < m: sys.exit("segmen kurang dari baris: tidak bisa diselaraskan otomatis")
