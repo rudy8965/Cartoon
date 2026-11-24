@@ -76,3 +76,12 @@ Branch: `main` = V4 (sudah digabung dari `v4/dev`). Cadangan sebelum V4: `backup
 - Render ulang ep2, ep3, ep4 dengan tokoh baru dipicu lewat workflow "Render penuh (paralel)" (Short2/Short3/Short4). Cek Release terbaru untuk hasil.
 - `align.py` kini menurunkan ambang jeda otomatis; workflow apt punya retry.
 - Catatan: puncak audio ep3 0,00 dBFS (risiko clipping).
+
+### Hasil render ulang dengan tokoh utama baru (2026-11-24) — repo sekarang PRIVAT
+Semua lulus QA otomatis dan frame kunci diperiksa Claude.
+- Ep2 `Short2-run5`: 62,20 dtk, 1866 frame, audio berkorelasi 0,996 dengan voice asli (puncak -0,07 dBFS).
+- Ep3 `Short3-run6`: 122,37 dtk, 3671 frame.
+- Ep4 `Short4-run4`: 90,60 dtk, 2718 frame, audio berkorelasi 0,986 (puncak ~0 dBFS, risiko clipping).
+- Unduh dari repo privat: perlu login GitHub (Releases), atau API dengan token (`Accept: application/octet-stream` pada URL aset).
+- Release lama (tokoh lama) tetap ada: Short2-run1, Short3-run2.
+- Belum dilakukan: pengecekan audio secara pendengaran; menurunkan level puncak audio; versi 16:9.
