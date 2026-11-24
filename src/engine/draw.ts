@@ -15,6 +15,10 @@ export type ToonSpec = {
   height?: number; // 0.6 (child) .. 1.0
   wide?: number; // body width factor
   ghost?: boolean; // black face, empty eyes, too-wide smile
+  skin?: string; // face/hand colour (default cartoon white)
+  plaid?: [string, string]; // [stripe, line] drawn over coat colour; sleeves rolled, forearms show skin
+  hairTop?: boolean; // hair cap on top of the head
+  pants?: string; shoe?: string; // thick trousers + shoes instead of stick legs
 };
 export type ToonPose = {
   t: number; // seconds (drives blink, idle, walk)
@@ -34,13 +38,14 @@ const darker = (hex: string, k: number) => {
   return `rgb(${Math.min(255, r)},${Math.min(255, g)},${Math.min(255, b)})`;
 };
 
+let HAND_COL = "#fbfaf6";
 function hand(g: CanvasRenderingContext2D, x: number, y: number, r = 15) {
-  g.fillStyle = "#fbfaf6"; g.strokeStyle = INK; g.lineWidth = 6;
+  g.fillStyle = HAND_COL; g.strokeStyle = INK; g.lineWidth = 6;
   g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); g.stroke();
 }
 
-function limb(g: CanvasRenderingContext2D, pts: number[][], w = LW) {
-  g.strokeStyle = INK; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round";
+function limb(g: CanvasRenderingContext2D, pts: number[][], w = LW, col = INK) {
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round";
   g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
   if (pts.length === 3) g.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
   else for (const p of pts.slice(1)) g.lineTo(p[0], p[1]);
@@ -93,6 +98,7 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
   const W = s.wide ?? 1;
   const walk = p.walk ?? 0, ph = p.t * 7.5 * (walk || 1);
   const bob = walk ? Math.abs(Math.sin(ph)) * 10 : Math.sin(p.t * 2.2) * 3;
+  HAND_COL = s.skin ?? "#fbfaf6";
   const shiverX = p.shiver ? Math.sin(p.t * 60) * 3 : 0;
   const sit = !!p.sit;
 
@@ -112,11 +118,14 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
     const fx = cx + side * legSpread + sw * 46, fy = ground - (walk ? Math.max(0, Math.cos(ph + (side > 0 ? Math.PI : 0))) * 18 : 0);
     if (sit) {
       const kx = cx + side * legSpread + 60, ky = hipY + 6;
-      limb(g, [[cx + side * legSpread, hipY - 4], [kx, ky], [kx + 6, ground - 6]]);
-      g.fillStyle = INK; g.beginPath(); g.ellipse(kx + 22, ground - 4, 24, 11, 0, 0, Math.PI * 2); g.fill();
+      limb(g, [[cx + side * legSpread, hipY - 4], [kx, ky], [kx + 6, ground - 6]], s.pants ? 26 : LW);
+      if (s.pants) limb(g, [[cx + side * legSpread, hipY - 4], [kx, ky], [kx + 6, ground - 6]], 17, s.pants);
+      g.fillStyle = s.shoe ?? INK; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.ellipse(kx + 22, ground - 4, 26, 12, 0, 0, Math.PI * 2); g.fill(); if (s.shoe) g.stroke();
     } else {
-      limb(g, [[cx + side * legSpread, hipY - 4], [(cx + side * legSpread + fx) / 2 + sw * 8, (hipY + fy) / 2], [fx, fy - 6]]);
-      g.fillStyle = INK; g.beginPath(); g.ellipse(fx + 12, fy - 6, 25, 11, 0, 0, Math.PI * 2); g.fill();
+      const lp = [[cx + side * legSpread, hipY - 4], [(cx + side * legSpread + fx) / 2 + sw * 8, (hipY + fy) / 2], [fx, fy - 6]];
+      limb(g, lp, s.pants ? 26 : LW);
+      if (s.pants) limb(g, lp, 17, s.pants);
+      g.fillStyle = s.shoe ?? INK; g.strokeStyle = INK; g.lineWidth = 5; g.beginPath(); g.ellipse(fx + 12, fy - 6, 27, 12, 0, 0, Math.PI * 2); g.fill(); if (s.shoe) g.stroke();
     }
   }
 
@@ -143,7 +152,12 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
   };
   const aL = arm(-1, p.armL ?? "down"), aR = arm(1, p.armR ?? "down");
   const front = (a: Arm) => ["hold", "cross", "drink", "warm"].includes(a);
-  const drawArm = (A: ReturnType<typeof arm>) => { limb(g, [[A.sx, A.sy], [A.ex, A.ey], [A.hx, A.hy]]); };
+  const drawArm = (A: ReturnType<typeof arm>) => {
+    if (s.plaid) {
+      limb(g, [[A.sx, A.sy], [A.ex, A.ey]], 22); limb(g, [[A.sx, A.sy], [A.ex, A.ey]], 14, s.coat);
+      limb(g, [[A.ex, A.ey], [A.hx, A.hy]], 15); limb(g, [[A.ex, A.ey], [A.hx, A.hy]], 8, s.skin ?? "#c98a5e");
+    } else limb(g, [[A.sx, A.sy], [A.ex, A.ey], [A.hx, A.hy]]);
+  };
   if (!front(p.armL ?? "down")) { drawArm(aL); hand(g, aL.hx, aL.hy); }
   if (!front(p.armR ?? "down")) { drawArm(aR); hand(g, aR.hx, aR.hy); }
 
@@ -154,6 +168,15 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
   grd.addColorStop(0, s.coat); grd.addColorStop(0.7, s.coat); grd.addColorStop(1, darker(s.coat, 0.72));
   g.fillStyle = grd;
   g.beginPath(); g.roundRect(bx, torsoTop, torsoW, torsoH + 18, [torsoW * 0.42, torsoW * 0.42, torsoW * 0.3, torsoW * 0.3]); g.fill(); g.stroke();
+  if (s.plaid) {
+    g.save(); g.beginPath(); g.roundRect(bx, torsoTop, torsoW, torsoH + 18, [torsoW * 0.42, torsoW * 0.42, torsoW * 0.3, torsoW * 0.3]); g.clip();
+    for (let x = bx - 4; x < bx + torsoW + 4; x += 26) { g.fillStyle = s.plaid[0]; g.globalAlpha = 0.85; g.fillRect(x, torsoTop, 11, torsoH + 20); g.fillStyle = s.plaid[1]; g.globalAlpha = 0.9; g.fillRect(x + 15, torsoTop, 3, torsoH + 20); }
+    for (let y = torsoTop; y < torsoTop + torsoH + 20; y += 26) { g.fillStyle = s.plaid[0]; g.globalAlpha = 0.8; g.fillRect(bx, y, torsoW, 11); g.fillStyle = s.plaid[1]; g.globalAlpha = 0.9; g.fillRect(bx, y + 15, torsoW, 3); }
+    g.globalAlpha = 1; g.restore();
+    g.lineWidth = 5; g.strokeStyle = INK; // pockets + placket
+    for (const side of [-1, 1]) { g.beginPath(); g.roundRect(hx + side * torsoW * 0.27 - 17, torsoTop + torsoH * 0.38, 34, 26, 4); g.stroke(); }
+    g.beginPath(); g.moveTo(hx, torsoTop + 12); g.lineTo(hx, torsoTop + torsoH + 14); g.stroke();
+  }
   if (s.vest) {
     g.fillStyle = s.vest;
     g.beginPath(); g.moveTo(hx - torsoW * 0.2, torsoTop + 8); g.lineTo(hx, torsoTop + torsoH * 0.55); g.lineTo(hx + torsoW * 0.2, torsoTop + 8);
@@ -175,13 +198,21 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
   if (front(p.armR ?? "down")) { drawArm(aR); }
 
   // ---- head ----
-  g.fillStyle = s.ghost ? "#0c0a10" : "#fbfaf6"; g.strokeStyle = INK; g.lineWidth = 10;
+  g.fillStyle = s.ghost ? "#0c0a10" : (s.skin ?? "#fbfaf6"); g.strokeStyle = INK; g.lineWidth = 10;
   g.beginPath(); g.ellipse(hx, headY, headR * 1.04, headR, 0, 0, Math.PI * 2); g.fill(); g.stroke();
   // soft cheek shade
   const sh = g.createRadialGradient(hx - headR * 0.3, headY - headR * 0.4, headR * 0.2, hx, headY, headR * 1.05);
   sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(120,110,150,0.22)");
   g.fillStyle = sh; g.beginPath(); g.ellipse(hx, headY, headR * 0.98, headR * 0.94, 0, 0, Math.PI * 2); g.fill();
 
+  if (s.hairTop && s.hair) {
+    g.save(); g.beginPath(); g.ellipse(hx, headY, headR * 1.04, headR, 0, 0, Math.PI * 2); g.clip();
+    g.fillStyle = s.hair; g.beginPath();
+    g.moveTo(hx - headR * 1.2, headY - headR * 1.2); g.lineTo(hx + headR * 1.2, headY - headR * 1.2); g.lineTo(hx + headR * 1.2, headY - headR * 0.15);
+    g.quadraticCurveTo(hx + headR * 0.7, headY - headR * 0.6, hx + headR * 0.1, headY - headR * 0.62);
+    g.quadraticCurveTo(hx - headR * 0.6, headY - headR * 0.55, hx - headR * 1.2, headY - headR * 0.1); g.closePath(); g.fill(); g.restore();
+    g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.ellipse(hx, headY, headR * 1.04, headR, 0, 0, Math.PI * 2); g.stroke();
+  }
   // hair tufts at the sides
   if (s.hair) {
     g.fillStyle = s.hair; g.lineWidth = 5;
