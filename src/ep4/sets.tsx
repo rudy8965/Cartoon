@@ -164,7 +164,7 @@ export const Groceries: React.FC<{ t: number; n?: number; spread?: number; top?:
   const out = [];
   const cols = ["#d8483a", "#f0c030", "#4aa84a", "#f4f4f6", "#c88a3a", "#3a6aa8"];
   for (let i = 0; i < n; i++) {
-    const t0 = R(i) * 2.6, y = drop(top + R(i + 3) * 4, t, t0, 16);
+    const t0 = R(i) * 1.4, y = drop(top + R(i + 3) * 3, t, t0, 16);
     const x = (R(i + 11) - 0.5) * spread, z = 1 + R(i + 17) * 3;
     const kind = i % 4, col = cols[i % cols.length];
     const rot: V3 = [t * (2 + R(i)), t * 1.5, t * (1 + R(i + 1))];
