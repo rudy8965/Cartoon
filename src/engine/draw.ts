@@ -208,9 +208,9 @@ export function drawToon(g: CanvasRenderingContext2D, s: ToonSpec, p: ToonPose) 
   if (s.hairTop && s.hair) {
     g.save(); g.beginPath(); g.ellipse(hx, headY, headR * 1.04, headR, 0, 0, Math.PI * 2); g.clip();
     g.fillStyle = s.hair; g.beginPath();
-    g.moveTo(hx - headR * 1.2, headY - headR * 1.2); g.lineTo(hx + headR * 1.2, headY - headR * 1.2); g.lineTo(hx + headR * 1.2, headY - headR * 0.15);
-    g.quadraticCurveTo(hx + headR * 0.7, headY - headR * 0.6, hx + headR * 0.1, headY - headR * 0.62);
-    g.quadraticCurveTo(hx - headR * 0.6, headY - headR * 0.55, hx - headR * 1.2, headY - headR * 0.1); g.closePath(); g.fill(); g.restore();
+    g.moveTo(hx - headR * 1.2, headY - headR * 1.2); g.lineTo(hx + headR * 1.2, headY - headR * 1.2); g.lineTo(hx + headR * 1.2, headY - headR * 0.4);
+    g.quadraticCurveTo(hx + headR * 0.7, headY - headR * 0.8, hx + headR * 0.1, headY - headR * 0.82);
+    g.quadraticCurveTo(hx - headR * 0.6, headY - headR * 0.78, hx - headR * 1.2, headY - headR * 0.35); g.closePath(); g.fill(); g.restore();
     g.strokeStyle = INK; g.lineWidth = 10; g.beginPath(); g.ellipse(hx, headY, headR * 1.04, headR, 0, 0, Math.PI * 2); g.stroke();
   }
   // hair tufts at the sides

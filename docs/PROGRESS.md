@@ -66,3 +66,13 @@ Branch: `main` = V4 (sudah digabung dari `v4/dev`). Cadangan sebelum V4: `backup
 - `public/**/*.wav` (~43 MB) ikut di-commit agar render contoh tidak perlu TTS. Pertimbangkan Git LFS bila repo membesar.
 - `styles/ricks-clips.md` adalah data ukur gaya channel pihak ketiga. Pakai sebagai referensi angka, buat karakter dan cerita sendiri.
 - Definisi selesai: MP4 ada, bisa diunduh, durasi = VO + tail, resolusi sesuai, audio utuh, QA hijau.
+
+
+## Sesi 3 (2026-11-24): episode 3, 4, dan tokoh utama baru
+- Ep3 "Eksperimen Milgram" (Short3, 122 dtk): selesai, QA lulus, Release `Short3-run2` (versi tokoh lama).
+- Ep4 "Gravitasi hilang 5 detik" (Short4, 90,6 dtk): dibangun; render dengan tokoh lama sukses (Release Short4-run*), lalu dirender ulang dengan tokoh baru.
+- Tokoh utama baru: `src/engine/mainChar.ts` (MAIN), referensi gambar `assets/karakter-utama.jpg`. Dipakai: Jaka (ep2), peserta (ep3), "kamu" (ep4). Tokoh lain memakai `adapt()` (kulit beragam, celana gelap, sepatu cokelat).
+- Opsi engine baru di `ToonSpec`: `skin`, `plaid`, `hairTop`, `pants`, `shoe`.
+- Render ulang ep2, ep3, ep4 dengan tokoh baru dipicu lewat workflow "Render penuh (paralel)" (Short2/Short3/Short4). Cek Release terbaru untuk hasil.
+- `align.py` kini menurunkan ambang jeda otomatis; workflow apt punya retry.
+- Catatan: puncak audio ep3 0,00 dBFS (risiko clipping).
