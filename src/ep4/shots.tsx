@@ -2,7 +2,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { CamKeys, Look } from "../engine/Stage";
-import { Toon } from "../engine/Toon";
+import { Toon3D as Toon } from "../engine/Char3D";
 import { Sign, Cyl } from "../engine/kit";
 import { Street, Bath, Fly, Car, Bird, Earth, Groceries, Flipflop, Blob, R, drop, cl, dayLook, spaceLook } from "./sets";
 import { C, FOLK } from "./cast";

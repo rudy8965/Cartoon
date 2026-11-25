@@ -5,7 +5,7 @@ import { Box, Cyl, Ground, Sign, Window } from "../engine/kit";
 import { painted, sky } from "../engine/tex";
 import { LAYER_FX } from "../engine/Stage";
 import type { Look, V3 } from "../engine/Stage";
-import { Toon } from "../engine/Toon";
+import { Toon3D as Toon } from "../engine/Char3D";
 import type { ToonSpec } from "../engine/draw";
 
 export const R = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
