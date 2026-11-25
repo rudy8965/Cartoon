@@ -81,9 +81,9 @@ export const Toon3D: React.FC<{
   const sit = !!pose.sit, ph = t * 7 * (walking || 0);
   const shiver = pose.shiver ? Math.sin(t * 60) * 0.012 * H : 0;
   const eyes = pose.eyes ?? "dot", mouth = pose.mouth ?? "smile";
-  const hipY = sit ? 0.25 * H : 0.44 * H;
+  const hipY = sit ? 0.26 * H : 0.47 * H;
   const bob = walking ? Math.abs(Math.sin(ph)) * 0.015 * H : Math.sin(t * 2) * 0.004 * H;
-  const r = 0.14 * H; // head radius
+  const r = 0.105 * H; // head radius
   const blink = (t % 3.2) < 0.12 ? 0.1 : 1;
   const talk = pose.talk ? 0.35 + 0.65 * Math.abs(Math.sin(t * 12)) : 0;
   const look = (pose.look ?? 0) * 0.35;
@@ -105,14 +105,14 @@ export const Toon3D: React.FC<{
   const browRot = eyes === "sad" ? 0.35 : eyes === "angry" ? -0.4 : 0;
 
   const Arm: React.FC<{ s: number; A: ReturnType<typeof armOf> }> = ({ s, A }) => (
-    <group position={[s * (0.085 * W + 0.02) * H, 0.25 * H, 0]} rotation={[A.sx, 0, A.sz]}>
-      <S rad={0.034 * H} c={coat} map={plaid} />
-      <Cy p={[0, -0.075 * H, 0]} r={0.028 * H} r2={0.03 * H} h={0.15 * H} c={coat} map={plaid} />
-      <group position={[0, -0.15 * H, 0]} rotation={[A.ex, 0, A.ez]}>
+    <group position={[s * (0.09 * W + 0.022) * H, 0.27 * H, 0]} rotation={[A.sx, 0, A.sz]}>
+      <S rad={0.036 * H} c={coat} map={plaid} />
+      <Cy p={[0, -0.085 * H, 0]} r={0.027 * H} r2={0.031 * H} h={0.17 * H} c={coat} map={plaid} />
+      <group position={[0, -0.17 * H, 0]} rotation={[A.ex, 0, A.ez]}>
         <S rad={0.028 * H} c={spec.plaid ? skin : coat} />
         {spec.plaid ? <Cy p={[0, -0.01 * H, 0]} r={0.036 * H} h={0.03 * H} c={coat} map={plaid} /> : null}
-        <Cy p={[0, -0.07 * H, 0]} r={0.024 * H} r2={0.026 * H} h={0.14 * H} c={spec.plaid ? skin : coat} />
-        <S p={[0, -0.15 * H, 0]} rad={0.032 * H} c={skin} />
+        <Cy p={[0, -0.075 * H, 0]} r={0.023 * H} r2={0.026 * H} h={0.15 * H} c={spec.plaid ? skin : coat} />
+        <S p={[0, -0.16 * H, 0]} rad={0.033 * H} c={skin} />
       </group>
     </group>
   );
@@ -120,11 +120,11 @@ export const Toon3D: React.FC<{
     const L = leg(s);
     return (
       <group position={[s * 0.05 * W * H, 0, 0]} rotation={[L.th, 0, 0]}>
-        <Cy p={[0, -0.1 * H, 0]} r={0.04 * H} r2={0.036 * H} h={0.2 * H} c={pants} />
-        <group position={[0, -0.2 * H, 0]} rotation={[L.kn, 0, 0]}>
-          <S rad={0.037 * H} c={pants} />
-          <Cy p={[0, -0.095 * H, 0]} r={0.034 * H} r2={0.03 * H} h={0.19 * H} c={pants} />
-          <group position={[0, -0.19 * H, 0]} rotation={[sit ? -0.1 : 0, 0, 0]}>
+        <Cy p={[0, -0.11 * H, 0]} r={0.043 * H} r2={0.037 * H} h={0.22 * H} c={pants} />
+        <group position={[0, -0.22 * H, 0]} rotation={[L.kn, 0, 0]}>
+          <S rad={0.038 * H} c={pants} />
+          <Cy p={[0, -0.1 * H, 0]} r={0.035 * H} r2={0.031 * H} h={0.2 * H} c={pants} />
+          <group position={[0, -0.2 * H, 0]} rotation={[sit ? -0.1 : 0, 0, 0]}>
             <Bx p={[0, -0.02 * H, 0.03 * H]} s={[0.075 * H, 0.05 * H, 0.15 * H]} c={shoe} />
             <S p={[0, -0.02 * H, 0.1 * H]} sc={[1, 0.8, 1]} rad={0.04 * H} c={shoe} />
           </group>
@@ -138,26 +138,26 @@ export const Toon3D: React.FC<{
       <group position={[shiver, hipY + bob, 0]}>
         <Leg s={-1} /><Leg s={1} />
         {/* torso */}
-        <mesh position={[0, 0.135 * H, 0]} scale={[W, 1, 0.8]} castShadow><capsuleGeometry args={[0.085 * H, 0.14 * H, 8, 18]} /><Mat c={coat} map={plaid} /></mesh>
+        <mesh position={[0, 0.15 * H, 0]} scale={[W, 1, 0.8]} castShadow><capsuleGeometry args={[0.09 * H, 0.16 * H, 8, 18]} /><Mat c={coat} map={plaid} /></mesh>
         {spec.plaid ? (
           <group>
-            {[-1, 1].map((s) => <Bx key={s} p={[s * 0.04 * H * W, 0.17 * H, 0.066 * H]} s={[0.05 * H, 0.04 * H, 0.008 * H]} c={coat} map={plaid} cast={false} />)}
-            <Bx p={[0, 0.12 * H, 0.0705 * H]} s={[0.014 * H, 0.2 * H, 0.006 * H]} c="#e8e4dc" cast={false} />
-            {[0.2, 0.15, 0.1, 0.05].map((y, i) => <S key={i} p={[0, y * H + 0.02 * H, 0.0755 * H]} rad={0.007 * H} c="#14141a" cast={false} />)}
+            {[-1, 1].map((s) => <Bx key={s} p={[s * 0.045 * H * W, 0.2 * H, 0.068 * H]} s={[0.055 * H, 0.045 * H, 0.008 * H]} c={coat} map={plaid} cast={false} />)}
+            <Bx p={[0, 0.14 * H, 0.0725 * H]} s={[0.016 * H, 0.24 * H, 0.006 * H]} c="#e8e4dc" cast={false} />
+            {[0.25, 0.19, 0.13, 0.07].map((y, i) => <S key={i} p={[0, y * H, 0.0775 * H]} rad={0.007 * H} c="#14141a" cast={false} />)}
           </group>
         ) : null}
-        {spec.vest && !spec.plaid ? <Bx p={[0, 0.12 * H, 0.066 * H]} s={[0.07 * H * W, 0.2 * H, 0.012 * H]} c={spec.vest} cast={false} /> : null}
-        {spec.scarf ? <mesh position={[0, 0.265 * H, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.05 * H, 0.02 * H, 10, 20]} /><Mat c={spec.scarf} /></mesh> : null}
-        <Cy p={[0, 0.275 * H, 0]} r={0.03 * H} h={0.04 * H} c={headC === "#0c0a10" ? skin : skin} />
+        {spec.vest && !spec.plaid ? <Bx p={[0, 0.14 * H, 0.069 * H]} s={[0.075 * H * W, 0.24 * H, 0.012 * H]} c={spec.vest} cast={false} /> : null}
+        {spec.scarf ? <mesh position={[0, 0.29 * H, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.05 * H, 0.02 * H, 10, 20]} /><Mat c={spec.scarf} /></mesh> : null}
+        <Cy p={[0, 0.3 * H, 0]} r={0.032 * H} h={0.05 * H} c={skin} />
         <Arm s={-1} A={AL} /><Arm s={1} A={AR} />
         {/* head */}
-        <group position={[0, 0.27 * H + 0.02 * H + r, 0]} rotation={[0, look + Math.sin(t * 0.8) * 0.04, Math.sin(t * 1.1) * 0.02]}>
+        <group position={[0, 0.3 * H + 0.015 * H + r, 0]} rotation={[0, look + Math.sin(t * 0.8) * 0.04, Math.sin(t * 1.1) * 0.02]}>
           <S rad={r} c={headC} />
           {[-1, 1].map((s) => <S key={s} p={[s * 0.98 * r, -0.02 * r, 0]} sc={[0.5, 1, 0.8]} rad={0.2 * r} c={skin} />)}
           {!ghost ? <S p={[0, -0.12 * r, 0.96 * r]} sc={[1, 1, 0.8]} rad={0.12 * r} c={skin} /> : null}
           {/* hair cap, hairline tilted back to show the forehead */}
           {spec.hair && !spec.hat?.match(/cap|top|bowler|helmet|boater|cabbie/) ? (
-            <mesh rotation={[-0.45, 0, 0]} castShadow><sphereGeometry args={[r * 1.06, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.52]} /><Mat c={spec.hair} /></mesh>
+            <mesh rotation={[-0.55, 0, 0]} castShadow><sphereGeometry args={[r * 1.06, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.42]} /><Mat c={spec.hair} /></mesh>
           ) : null}
           {spec.hat === "flatcap" ? (
             <group>
