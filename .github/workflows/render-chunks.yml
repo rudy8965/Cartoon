@@ -53,13 +53,17 @@ jobs:
       - run: npm ci
       - name: Render potongan ${{ matrix.i }} (frame ${{ matrix.a }}-${{ matrix.b }})
         run: |
+          set -o pipefail
           mkdir -p out
-          npx remotion render src/index.ts ${{ inputs.comp }} out/chunk-$(printf %02d ${{ matrix.i }}).mp4 --codec=h264 --crf=18 --gl=swangle --concurrency=3 --timeout=180000 --muted --frames=${{ matrix.a }}-${{ matrix.b }} 2>&1 | tail -n 40
+          echo "CPU cores: $(nproc)"
+          npx remotion render src/index.ts ${{ inputs.comp }} out/chunk-$(printf %02d ${{ matrix.i }}).mp4 --codec=h264 --crf=18 --gl=swangle --concurrency=$(nproc) --timeout=180000 --muted --frames=${{ matrix.a }}-${{ matrix.b }} 2>&1 | tail -n 40
+          test -s out/chunk-$(printf %02d ${{ matrix.i }}).mp4
       - uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ matrix.i }}
           path: out/chunk-*.mp4
           retention-days: 2
+          if-no-files-found: error
   assemble:
     needs: [plan, render]
     runs-on: ubuntu-24.04
