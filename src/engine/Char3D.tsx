@@ -185,8 +185,10 @@ export const Toon3D: React.FC<{
           })}
           {/* mouth */}
           {ghost ? (
-            <group position={[0, -0.36 * r, 0.88 * r]}>
-              <mesh rotation={[0, 0, Math.PI]}><circleGeometry args={[0.72 * r, 28, 0, Math.PI]} /><meshStandardMaterial color="#f1eee6" roughness={0.6} side={THREE.DoubleSide} /></mesh>
+            <group position={[0, -0.12 * r, 0.9 * r]}>
+              <Arc p={[0, 0, 0]} r={0.62 * r} tube={0.09 * r} flip c="#f1eee6" />
+              <Arc p={[0, 0.02 * r, -0.01 * r]} r={0.62 * r} tube={0.13 * r} flip c="#0c0a10" />
+              <Arc p={[0, 0, 0.012 * r]} r={0.6 * r} tube={0.06 * r} flip c="#f6f2ea" />
             </group>
           ) : talk > 0 ? (
             <S p={[0, -0.42 * r, 0.9 * r]} sc={[1, talk, 0.4]} rad={0.2 * r} c="#3a1414" cast={false} />
