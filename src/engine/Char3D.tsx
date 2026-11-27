@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import type { ToonSpec, ToonPose } from "./draw";
 import type { V3 } from "./Stage";
+import { CharGLB } from "./CharGLB";
 
 type Path = { from: V3; to: V3; start?: number; end?: number };
 const texCache: Record<string, THREE.Texture> = {};
@@ -53,7 +54,7 @@ const Arc: React.FC<{ p: V3; r: number; tube: number; flip?: boolean; c: string;
 );
 const wrap = (a: number) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 
-export const Toon3D: React.FC<{
+const ToonProc: React.FC<{
   spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos: V3; h?: number; path?: Path; flip?: boolean; seed?: number; yaw?: number; light?: number;
 }> = ({ spec, pose = {}, pos, h = 1.75, path, seed = 0, yaw }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
@@ -216,3 +217,7 @@ export const Toon3D: React.FC<{
     </group>
   );
 };
+
+type Props = React.ComponentProps<typeof ToonProc>;
+// main character (plaid spec) = realistic rigged model; everyone else = procedural 3D puppets
+export const Toon3D: React.FC<Props> = (props) => (props.spec.plaid ? <CharGLB {...props} /> : <ToonProc {...props} />);
