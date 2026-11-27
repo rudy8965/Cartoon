@@ -33,7 +33,7 @@ const ARM: Record<string, (t: number) => [number, number, number, number]> = {
 export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos: V3; h?: number; path?: Path; seed?: number; yaw?: number; light?: number; flip?: boolean }> = ({ spec, pose = {}, pos, h = 1.75, path, seed = 0, yaw }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
   const t = frame / fps + seed * 1.37;
-  const [handle] = useState(() => delayRender("karakter_utama.glb"));
+  const [handle] = useState(() => delayRender("karakter_utama.glb", { timeoutInMilliseconds: 180000 }));
   const [model, setModel] = useState<THREE.Object3D | null>(null);
   const [err, setErr] = useState<string>("");
   const grp = useRef<THREE.Group>(null);
@@ -55,10 +55,13 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
           o.material = m;
         }
       });
-      setModel(c); continueRender(handle);
-    }).catch((e) => { console.error("GLB gagal:", e); setErr(String((e && (e.message || e.type)) || e).slice(0, 40)); continueRender(handle); });
+      setModel(c);
+    }).catch((e) => { console.error("GLB gagal:", e); setErr(String((e && (e.message || e.type)) || e).slice(0, 40)); });
     return () => { alive = false; };
   }, []);
+
+  // lepas penahan render hanya setelah model benar-benar masuk scene (dan satu frame sempat digambar)
+  useEffect(() => { if (!model && !err) return; const id = setTimeout(() => continueRender(handle), 250); return () => clearTimeout(id); }, [model, err]);
 
   let p = pos, walking = pose.walk ?? 0, dirX = 0, dirZ = 0;
   if (path) {
