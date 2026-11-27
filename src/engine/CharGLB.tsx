@@ -1,5 +1,5 @@
 // Realistic main character: rigged GLB (assets from public/models/karakter_utama.glb), animated with simple bone rotations.
-import React, { useEffect, useRef, useState } from "react";
+import React, { useMemo, useRef } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -11,8 +11,15 @@ import { LAYER_CHAR } from "./Stage";
 import { Sign } from "./kit";
 
 const MODEL_H = 1.165;
-let loading: Promise<THREE.Group> | null = null;
-const loadModel = () => (loading ??= new Promise<THREE.Group>((ok, bad) => new GLTFLoader().load(staticFile("models/karakter_utama.glb"), (g) => ok(g.scene), undefined, bad)));
+// Load once when the module is imported and hold the render until it is ready, so every character instance can clone it synchronously.
+let GLB: THREE.Object3D | null = null; let GLB_ERR = "";
+if (typeof window !== "undefined") {
+  const gh = delayRender("karakter_utama.glb", { timeoutInMilliseconds: 180000 });
+  new GLTFLoader().load(staticFile("models/karakter_utama.glb"),
+    (g) => { GLB = g.scene; continueRender(gh); },
+    undefined,
+    (e: any) => { GLB_ERR = String((e && (e.message || e.type)) || e).slice(0, 40); console.error("GLB gagal:", e); continueRender(gh); });
+}
 const wrap = (a: number) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 type Path = { from: V3; to: V3; start?: number; end?: number };
 
@@ -33,35 +40,23 @@ const ARM: Record<string, (t: number) => [number, number, number, number]> = {
 export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos: V3; h?: number; path?: Path; seed?: number; yaw?: number; light?: number; flip?: boolean }> = ({ spec, pose = {}, pos, h = 1.75, path, seed = 0, yaw }) => {
   const frame = useCurrentFrame(); const { fps } = useVideoConfig();
   const t = frame / fps + seed * 1.37;
-  const [handle] = useState(() => delayRender("karakter_utama.glb", { timeoutInMilliseconds: 180000 }));
-  const [model, setModel] = useState<THREE.Object3D | null>(null);
-  const [err, setErr] = useState<string>("");
   const grp = useRef<THREE.Group>(null);
   const bones = useRef<Record<string, THREE.Object3D>>({});
   const rest = useRef<Record<string, THREE.Vector3>>({});
   const target = useRef<{ rot: Record<string, [number, number, number]>; hipsDy: number; face?: number; dirX: number; dirZ: number; walking: boolean }>({ rot: {}, hipsDy: 0, dirX: 0, dirZ: 0, walking: false });
-
-  useEffect(() => {
-    let alive = true;
-    loadModel().then((scene) => {
-      if (!alive) return;
-      const c = skClone(scene) as THREE.Object3D;
-      c.traverse((o: any) => {
-        if (o.isBone) { bones.current[o.name] = o; rest.current[o.name] = o.position.clone(); }
-        if (o.isMesh || o.isSkinnedMesh) {
-          o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.layers.set(LAYER_CHAR);
-          const m = (o.material as THREE.MeshStandardMaterial).clone();
-          m.side = THREE.FrontSide; if (spec.ghost) { m.color = new THREE.Color("#15151c"); (m as any).map = null; m.roughness = 0.9; }
-          o.material = m;
-        }
-      });
-      setModel(c);
-    }).catch((e) => { console.error("GLB gagal:", e); setErr(String((e && (e.message || e.type)) || e).slice(0, 40)); });
-    return () => { alive = false; };
+  const err = GLB_ERR;
+  const model = useMemo(() => {
+    if (!GLB) return null;
+    const c = skClone(GLB) as THREE.Object3D;
+    c.traverse((o: any) => {
+      if (o.isBone) { bones.current[o.name] = o; rest.current[o.name] = o.position.clone(); }
+      if (o.isMesh || o.isSkinnedMesh) {
+        o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.layers.set(LAYER_CHAR);
+        if (spec.ghost) { const m = (o.material as THREE.MeshStandardMaterial).clone(); m.color = new THREE.Color("#15151c"); (m as any).map = null; m.roughness = 0.9; o.material = m; }
+      }
+    });
+    return c;
   }, []);
-
-  // lepas penahan render hanya setelah model benar-benar masuk scene (dan satu frame sempat digambar)
-  useEffect(() => { if (!model && !err) return; const id = setTimeout(() => continueRender(handle), 250); return () => clearTimeout(id); }, [model, err]);
 
   let p = pos, walking = pose.walk ?? 0, dirX = 0, dirZ = 0;
   if (path) {
@@ -107,7 +102,7 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
     <group ref={grp} position={p} scale={S}>
       {model ? <primitive object={model} /> : null}
       {err ? <Sign lines={["GLB ERR", err]} pos={[0, 0.6, 0]} w={1.0} h={0.5} bg="#800" fg="#fff" /> : null}
-      {!model && !err ? <mesh position={[0, 0.6, 0]}><boxGeometry args={[0.2, 1.2, 0.2]} /><meshBasicMaterial color="#ff00ff" /></mesh> : null}
+      
     </group>
   );
 };
