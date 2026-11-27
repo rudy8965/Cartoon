@@ -8,6 +8,7 @@ import { continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfi
 import type { ToonSpec, ToonPose } from "./draw";
 import type { V3 } from "./Stage";
 import { LAYER_CHAR } from "./Stage";
+import { Sign } from "./kit";
 
 const MODEL_H = 1.165;
 let loading: Promise<THREE.Group> | null = null;
@@ -34,6 +35,7 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
   const t = frame / fps + seed * 1.37;
   const [handle] = useState(() => delayRender("karakter_utama.glb"));
   const [model, setModel] = useState<THREE.Object3D | null>(null);
+  const [err, setErr] = useState<string>("");
   const grp = useRef<THREE.Group>(null);
   const bones = useRef<Record<string, THREE.Object3D>>({});
   const rest = useRef<Record<string, THREE.Vector3>>({});
@@ -54,7 +56,7 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
         }
       });
       setModel(c); continueRender(handle);
-    }).catch((e) => { console.error(e); continueRender(handle); });
+    }).catch((e) => { console.error("GLB gagal:", e); setErr(String((e && (e.message || e.type)) || e).slice(0, 40)); continueRender(handle); });
     return () => { alive = false; };
   }, []);
 
@@ -98,5 +100,11 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
     const face = Math.atan2(camera.position.x - grp.current.position.x, camera.position.z - grp.current.position.z);
     grp.current.rotation.y = T.walking && (T.dirX || T.dirZ) ? face + 0.5 * wrap(Math.atan2(T.dirX, T.dirZ) - face) : face;
   });
-  return <group ref={grp} position={p} scale={S}>{model ? <primitive object={model} /> : null}</group>;
+  return (
+    <group ref={grp} position={p} scale={S}>
+      {model ? <primitive object={model} /> : null}
+      {err ? <Sign lines={["GLB ERR", err]} pos={[0, 0.6, 0]} w={1.0} h={0.5} bg="#800" fg="#fff" /> : null}
+      {!model && !err ? <mesh position={[0, 0.6, 0]}><boxGeometry args={[0.2, 1.2, 0.2]} /><meshBasicMaterial color="#ff00ff" /></mesh> : null}
+    </group>
+  );
 };
