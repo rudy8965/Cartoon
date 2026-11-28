@@ -219,5 +219,12 @@ const ToonProc: React.FC<{
 };
 
 type Props = React.ComponentProps<typeof ToonProc>;
-// main character (plaid spec) = realistic rigged model; everyone else = procedural 3D puppets
-export const Toon3D: React.FC<Props> = (props) => (props.spec.plaid ? <CharGLB {...props} /> : <ToonProc {...props} />);
+// Main character (plaid spec): realistic rigged model for calm shots (standing, walking, gentle arm poses);
+// extreme motion (arms up, sitting, shivering, ghost) falls back to the procedural 3D puppet in the same outfit.
+const CALM = ["down", "hips", "hold", "cross", "point"];
+const calm = (a?: string) => !a || CALM.includes(a);
+export const Toon3D: React.FC<Props> = (props) => {
+  const po = props.pose ?? {};
+  const real = !!props.spec.plaid && !props.spec.ghost && !po.sit && !po.shiver && calm(po.armL) && calm(po.armR);
+  return real ? <CharGLB {...props} /> : <ToonProc {...props} />;
+};
