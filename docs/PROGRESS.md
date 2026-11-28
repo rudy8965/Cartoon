@@ -85,3 +85,10 @@ Semua lulus QA otomatis dan frame kunci diperiksa Claude.
 - Unduh dari repo privat: perlu login GitHub (Releases), atau API dengan token (`Accept: application/octet-stream` pada URL aset).
 - Release lama (tokoh lama) tetap ada: Short2-run1, Short3-run2.
 - Belum dilakukan: pengecekan audio secara pendengaran; menurunkan level puncak audio; versi 16:9.
+
+### Sesi 3 (lanjutan): tokoh utama realistis
+- Model `karakter_utama.glb` (dibuat pengguna dari deskripsi teks; 85 MB, 1,5 jt segitiga, tanpa rangka) diperkecil ke 60 rb segitiga (4,7 MB) + rangka otomatis 22 tulang (skrip di sesi: gltf-transform + bobot jarak/warna kulit). Hasil: `public/models/karakter_utama.glb`; komponen `src/engine/CharGLB.tsx`.
+- Aturan pakai (pilihan pengguna #3): `Toon3D` memakai model realistis hanya untuk pose tenang (berdiri, jalan, down/hips/hold/cross/point). Pose ekstrem (lengan naik, duduk, menggigil, hantu) memakai boneka 3D berkemeja sama (`Char3D.tsx`).
+- Batasan: webbing kain di ketiak bila lengan terangkat tinggi; wajah tidak bisa berekspresi; model tidak boleh dikaitkan dengan nama orang nyata.
+- Render: ep4 dengan tokoh realistis -> Release `Short4-run13` (QA lulus, 90,60 dtk, 2718 frame). Ep2 dan ep3 belum dirender ulang dengan tokoh ini.
+- Pelajaran CI: repo privat = runner 2 core (gunakan `--concurrency=$(nproc)`); pipe `| tail` menyembunyikan galat (pakai `set -o pipefail`).
