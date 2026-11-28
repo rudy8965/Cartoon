@@ -1,5 +1,5 @@
 // Realistic main character: rigged GLB (assets from public/models/karakter_utama.glb), animated with simple bone rotations.
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { clone as skClone } from "three/examples/jsm/utils/SkeletonUtils.js";
@@ -13,10 +13,11 @@ import { Sign } from "./kit";
 const MODEL_H = 1.165;
 // Load once when the module is imported and hold the render until it is ready, so every character instance can clone it synchronously.
 let GLB: THREE.Object3D | null = null; let GLB_ERR = "";
+const listeners = new Set<() => void>();
 if (typeof window !== "undefined") {
   const gh = delayRender("karakter_utama.glb", { timeoutInMilliseconds: 180000 });
   new GLTFLoader().load(staticFile("models/karakter_utama.glb"),
-    (g) => { GLB = g.scene; continueRender(gh); },
+    (g) => { GLB = g.scene; listeners.forEach((f) => f()); setTimeout(() => continueRender(gh), 500); },
     undefined,
     (e: any) => { GLB_ERR = String((e && (e.message || e.type)) || e).slice(0, 40); console.error("GLB gagal:", e); continueRender(gh); });
 }
@@ -45,6 +46,8 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
   const rest = useRef<Record<string, THREE.Vector3>>({});
   const target = useRef<{ rot: Record<string, [number, number, number]>; hipsDy: number; face?: number; dirX: number; dirZ: number; walking: boolean }>({ rot: {}, hipsDy: 0, dirX: 0, dirZ: 0, walking: false });
   const err = GLB_ERR;
+  const [rev, setRev] = useState(GLB ? 1 : 0);
+  useEffect(() => { if (GLB) { setRev(1); return; } const f = () => setRev(1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
   const model = useMemo(() => {
     if (!GLB) return null;
     const c = skClone(GLB) as THREE.Object3D;
@@ -56,7 +59,7 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
       }
     });
     return c;
-  }, []);
+  }, [rev]);
 
   let p = pos, walking = pose.walk ?? 0, dirX = 0, dirZ = 0;
   if (path) {
