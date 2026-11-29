@@ -93,3 +93,8 @@ Semua lulus QA otomatis dan frame kunci diperiksa Claude.
 - Render: ep4 dengan tokoh realistis -> Release `Short4-run13` (QA lulus, 90,60 dtk, 2718 frame). Ep2 dan ep3 belum dirender ulang dengan tokoh ini.
 - Pelajaran CI: repo privat = runner 2 core (gunakan `--concurrency=$(nproc)`); pipe `| tail` menyembunyikan galat (pakai `set -o pipefail`).
 - Render ulang ep2 `Short2-run14` (62,20 dtk) dan ep3 `Short3-run15` (122,37 dtk) dengan tokoh realistis: QA otomatis lulus; frame kunci diperiksa. Ep4: `Short4-run13`.
+
+### Cabang v5/realistic (belum diuji, belum digabung ke main)
+- Mode foto-realistis: `src/engine/mode.ts` (REALISTIC=true) -> `look.ink=0` (tanpa garis tinta), `look.env` (pencahayaan lingkungan PMREM RoomEnvironment di `Stage.tsx`), DOF lebih kuat, saturasi netral. Dipakai di looks ep2/ep3/ep4.
+- Belum diuji: jatah menit Actions habis (job gagal tanpa runner). Setelah jatah kembali, jalankan Stills pada ref `v5/realistic` untuk membandingkan dengan `main`.
+- Lingkungan masih dari bentuk dasar; untuk realisme sungguhan butuh aset GLB (toilet, kamar mandi, mobil, gedung, meja lab, generator) yang dibuat di Tencent HY 3D lalu ditaruh di `public/assets3d/`.
