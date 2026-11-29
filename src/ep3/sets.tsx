@@ -1,11 +1,12 @@
 // Episode 3 sets: a 1961 psychology lab. Front room (teacher, shock generator, experimenter), a wall with a window, and the learner's room behind it.
 import React from "react";
+import { realistic } from "../engine/mode";
 import { Box, Cyl, Ground, Sign } from "../engine/kit";
 import { painted, planks } from "../engine/tex";
 import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import type { Look, V3 } from "../engine/Stage";
 
-export const labLook = (k = 1): Look => ({
+export const labLook = (k = 1): Look => realistic({
   fog: "#10161a", fogNear: 14, fogFar: 50,
   sun: { pos: [2, 11, 8], color: "#e8f0f4", intensity: 0.9 * k + 0.15, shadow: 12 },
   hemi: { sky: "#cfe0e8", ground: "#3a3a44", intensity: 0.95 * k + 0.12 },

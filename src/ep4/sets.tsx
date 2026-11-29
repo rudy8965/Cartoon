@@ -1,5 +1,6 @@
 // Episode 4 world: bathroom, street, cars, birds, tower, Earth from space, grocery rain.
 import React from "react";
+import { realistic } from "../engine/mode";
 import * as THREE from "three";
 import { Box, Cyl, Ground, Sign, Window } from "../engine/kit";
 import { painted, sky } from "../engine/tex";
@@ -18,20 +19,20 @@ export const drop = (y0: number, t: number, t0: number, g = 14) => {
   return Math.max(0, v * b - 0.5 * g * b * b);
 };
 
-export const dayLook = (): Look => ({
+export const dayLook = (): Look => realistic({
   sky: sky("#4aa0f0", "#8fd0ff", "#d8f0ff", "#bfe8ff"),
   fog: "#cfe8f8", fogNear: 30, fogFar: 120,
   sun: { pos: [10, 18, 8], color: "#fff4d8", intensity: 2.6, shadow: 24 },
   hemi: { sky: "#a8d4ff", ground: "#7a8a5a", intensity: 1.0 },
   ambient: 0.15, exposure: 1.05, aperture: 0.4, warm: "#ffe0a0", cool: "#6aa0e8", vignette: 0.35, saturation: 1.15,
 });
-export const spaceLook = (): Look => ({
+export const spaceLook = (): Look => realistic({
   sky: sky("#000004", "#04061a", "#0a0f30", "#05071a", true),
   fog: "#000008", fogNear: 60, fogFar: 200,
   sun: { pos: [14, 5, 12], color: "#ffffff", intensity: 3.2, shadow: 6 },
   hemi: { sky: "#3a5aa8", ground: "#10142a", intensity: 0.35 },
   ambient: 0.05, exposure: 1.1, aperture: 0.3, warm: "#ffe6b0", cool: "#3a4ac8", vignette: 0.55, saturation: 1.1,
-});
+},{ env: 0.25 });
 
 // a person that can float/spin: pivot at body centre
 export const Fly: React.FC<{ spec: ToonSpec; p: V3; roll?: number; pose?: any; s?: number; seed?: number }> = ({ spec, p, roll = 0, pose = {}, s = 1, seed = 0 }) => (

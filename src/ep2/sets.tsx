@@ -1,19 +1,20 @@
 // Episode 2 sets: a Javanese village at night, the old barn "Kandang Bubrah", dawn on the road.
 import React from "react";
+import { realistic } from "../engine/mode";
 import { Box, Cyl, Ground, Roof, Window, Lamp, Sign } from "../engine/kit";
 import { painted, planks, sky } from "../engine/tex";
 import { useCurrentFrame } from "remotion";
 import { LAYER_FX } from "../engine/Stage";
 import type { Look, V3 } from "../engine/Stage";
 
-export const nightLook = (): Look => ({
+export const nightLook = (): Look => realistic({
   sky: sky("#04061a", "#0f1840", "#2a3a78", "#1a2450", true),
   fog: "#1a2350", fogNear: 14, fogFar: 70,
   sun: { pos: [-14, 22, 10], color: "#9db4ff", intensity: 1.35, shadow: 22 },
   hemi: { sky: "#5668c8", ground: "#2a1a4a", intensity: 0.6 },
   ambient: 0.1, exposure: 1.15, aperture: 0.45, warm: "#ff9a4a", cool: "#3a3ac8", vignette: 0.7, saturation: 1.1,
-});
-export const dawnLook = (): Look => ({
+},{ env: 0.3 });
+export const dawnLook = (): Look => realistic({
   sky: sky("#5a6aa8", "#e89a8a", "#ffd7a0", "#ffe6c8"),
   fog: "#e8b89a", fogNear: 20, fogFar: 90,
   sun: { pos: [18, 8, -6], color: "#ffb47a", intensity: 2.6, shadow: 24 },

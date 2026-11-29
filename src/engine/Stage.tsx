@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { ThreeCanvas } from "@remotion/three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useCurrentFrame, useVideoConfig, interpolate, Easing } from "remotion";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 
 export type V3 = [number, number, number];
 export type CamKeys = { from: V3; to: V3; lookFrom: V3; lookTo?: V3; fov?: number; fovTo?: number; ease?: "inout" | "out" | "linear"; sway?: number };
@@ -17,6 +18,7 @@ export type Look = {
   hemi?: { sky: string; ground: string; intensity: number };
   ambient?: number; exposure?: number; focus?: number | "auto"; aperture?: number; ink?: number;
   warm?: string; cool?: string; vignette?: number; saturation?: number;
+  env?: number; // image-based lighting strength (0/undefined = off); photoreal mode
 };
 
 export const LAYER_CHAR = 1; // drawn characters: no edge pass
@@ -179,6 +181,18 @@ function Lights({ look }: { look: Look }) {
   );
 }
 
+// Photoreal mode: soft image-based light from a neutral studio environment (PMREM) so PBR materials get believable reflections and fill.
+function Env({ intensity }: { intensity: number }) {
+  const { gl, scene } = useThree();
+  React.useLayoutEffect(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const rt = pm.fromScene(new RoomEnvironment(), 0.04);
+    scene.environment = rt.texture; (scene as any).environmentIntensity = intensity;
+    return () => { scene.environment = null; rt.dispose(); pm.dispose(); };
+  }, [gl, scene, intensity]);
+  return null;
+}
+
 function Sky({ tex }: { tex: THREE.Texture }) {
   return (
     <mesh layers={LAYER_FX} scale={[-1, 1, 1]}>
@@ -200,6 +214,7 @@ export const Stage: React.FC<{ look: Look; cam: CamKeys; dur: number; focus?: nu
       <color attach="background" args={[look.fog ?? "#88a"]} />
       {look.sky && typeof look.sky !== "string" ? <Sky tex={look.sky} /> : null}
       <Lights look={look} />
+      {look.env ? <Env intensity={look.env} /> : null}
       <Rig cam={cam} dur={dur} />
       {children}
       <Pipeline look={look} focusOverride={focus} />
