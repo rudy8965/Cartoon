@@ -12,13 +12,13 @@ import { Sign } from "./kit";
 
 const MODEL_H = 1.165;
 // Load model + recoloured texture variants once at import and hold the render until all are ready.
-let GLB: THREE.Object3D | null = null; let GLB_ERR = "";
+let GLB: THREE.Object3D | null = null; let GLB_ERR = ""; let READY = false;
 const VARS: Record<number, THREE.Texture> = {};
 const listeners = new Set<() => void>();
 if (typeof window !== "undefined") {
   const gh = delayRender("karakter_utama.glb", { timeoutInMilliseconds: 180000 });
   let pending = 1 + 5;
-  const done = () => { if (--pending === 0) { listeners.forEach((f) => f()); setTimeout(() => continueRender(gh), 500); } };
+  const done = () => { if (--pending === 0) { READY = true; listeners.forEach((f) => f()); setTimeout(() => continueRender(gh), 500); } };
   new GLTFLoader().load(staticFile("models/karakter_utama.glb"), (g) => { GLB = g.scene; done(); }, undefined,
     (e: any) => { GLB_ERR = String((e && (e.message || e.type)) || e).slice(0, 40); console.error("GLB gagal:", e); done(); });
   for (let k = 1; k <= 5; k++) new THREE.TextureLoader().load(staticFile(`models/tex/v${k}.jpg`), (t) => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; VARS[k] = t; done(); }, undefined, () => done());
@@ -30,10 +30,10 @@ type Path = { from: V3; to: V3; start?: number; end?: number };
 const ARM: Record<string, (t: number) => [number, number, number, number]> = {
   down: () => [0, 0, 0, 0],
   hips: () => [0.35, 0.0, -0.2, -0.9],
-  wave: (t) => [1.25, -0.1, -0.9, Math.sin(t * 9) * 0.45],
-  point: () => [1.1, 0, -0.1, 0],
+  wave: (t) => [0.4, -0.5, -1.5, Math.sin(t * 9) * 0.35],
+  point: () => [0.5, -0.7, -0.3, 0],
   hold: () => [0.2, -0.5, -1.4, 0],
-  up: () => [1.2, -0.3, -1.0, 0],
+  up: () => [0.45, -0.6, -1.7, 0],
   cross: () => [0.15, -0.45, -1.7, -0.8],
   shrug: () => [0.5, -0.1, -1.0, 0.4],
   drink: () => [0.2, -0.5, -1.4, 0],
@@ -48,10 +48,10 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
   const rest = useRef<Record<string, THREE.Vector3>>({});
   const target = useRef<{ rot: Record<string, [number, number, number]>; hipsDy: number; face?: number; dirX: number; dirZ: number; walking: boolean }>({ rot: {}, hipsDy: 0, dirX: 0, dirZ: 0, walking: false });
   const err = GLB_ERR;
-  const [rev, setRev] = useState(GLB ? 1 : 0);
-  useEffect(() => { if (GLB) { setRev(1); return; } const f = () => setRev(1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
+  const [rev, setRev] = useState(READY ? 1 : 0);
+  useEffect(() => { if (READY) { setRev((r) => r + 1); return; } const f = () => setRev((r) => r + 1); listeners.add(f); return () => { listeners.delete(f); }; }, []);
   const model = useMemo(() => {
-    if (!GLB) return null;
+    if (!GLB || !READY) return null;
     const c = skClone(GLB) as THREE.Object3D;
     const variant = spec.variant ?? 0;
     c.traverse((o: any) => {
@@ -71,16 +71,16 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
       const hairC = spec.hair ?? "#2a2a2a";
       if (spec.hat === "flatcap") {
         const hc = mat(spec.hatColor ?? "#3a3030");
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.092, 0.035, 20), hc); cap.position.set(0, 0.155, 0); add(cap);
-        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.008, 0.06), hc); brim.position.set(0, 0.138, 0.085); brim.rotation.x = 0.1; add(brim);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.066, 0.07, 0.035, 20), hc); cap.position.set(0, 0.14, -0.004); add(cap);
+        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.008, 0.05), hc); brim.position.set(0, 0.125, 0.07); brim.rotation.x = 0.12; add(brim);
       }
-      if (spec.moustache) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.02), mat(hairC)); m.position.set(0, 0.052, 0.085); add(m); }
-      if (spec.beard) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), mat(hairC)); b.scale.set(1, 0.8, 0.7); b.position.set(0, 0.03, 0.065); add(b); }
-      if (spec.glasses) { for (const sx of [-1, 1]) { const g = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.003, 8, 18), mat("#1a1a20")); g.position.set(sx * 0.033, 0.09, 0.09); add(g); } const br = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.003, 0.003), mat("#1a1a20")); br.position.set(0, 0.09, 0.09); add(br); }
+      if (spec.moustache) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.02), mat(hairC)); m.position.set(0, 0.027, 0.075); add(m); }
+      if (spec.beard) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), mat(hairC)); b.scale.set(1.05, 0.9, 0.7); b.position.set(0, -0.012, 0.05); add(b); }
+      if (spec.glasses) { for (const sx of [-1, 1]) { const g = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.003, 8, 18), mat("#1a1a20")); g.position.set(sx * 0.028, 0.062, 0.078); add(g); } const br = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.003, 0.003), mat("#1a1a20")); br.position.set(0, 0.062, 0.078); add(br); }
       if (spec.ghost) {
         const wh = new THREE.MeshBasicMaterial({ color: "#eceaf2" });
-        for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 10), wh); e.scale.set(0.8, 1.3, 0.4); e.position.set(sx * 0.03, 0.09, 0.088); add(e); }
-        const sm = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.007, 8, 24, Math.PI), wh); sm.rotation.z = Math.PI; sm.position.set(0, 0.06, 0.09); add(sm);
+        for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 10), wh); e.scale.set(0.8, 1.3, 0.4); e.position.set(sx * 0.027, 0.062, 0.078); add(e); }
+        const sm = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.006, 8, 24, Math.PI), wh); sm.rotation.z = Math.PI; sm.position.set(0, 0.02, 0.078); add(sm);
       }
     }
     return c;
@@ -112,7 +112,7 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
   rot.UpLegL = [LL.up, 0, 0]; rot.LegL = [LL.kn, 0, 0]; rot.FootL = [LL.ft + (sit ? -0.1 : 0), 0, 0];
   const talk = pose.talk ? Math.sin(t * 8) * 0.04 : 0, look = (pose.look ?? 0) * 0.4;
   rot.Head = [talk + (pose.eyes === "sad" ? 0.12 : 0), look + Math.sin(t * 0.7) * 0.04, Math.sin(t * 1.1) * 0.02];
-  rot.Spine = [Math.sin(t * 1.6) * 0.012 + (pose.shiver ? Math.sin(t * 60) * 0.01 : 0), walking ? Math.sin(ph) * 0.08 : 0, 0];
+  rot.Spine = [Math.sin(t * 1.6) * 0.012 + (pose.shiver ? Math.sin(t * 60) * 0.03 : 0), walking ? Math.sin(ph) * 0.08 : 0, 0];
   const hipsDy = (sit ? -0.255 : 0) + (walking ? Math.abs(Math.sin(ph)) * 0.015 : Math.sin(t * 2) * 0.003);
   target.current = { rot, hipsDy, dirX, dirZ, walking: !!walking };
 
