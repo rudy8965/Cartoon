@@ -18,6 +18,7 @@ export type ToonSpec = {
   skin?: string; // face/hand colour (default cartoon white)
   plaid?: [string, string]; // [stripe, line] drawn over coat colour; sleeves rolled, forearms show skin
   hairTop?: boolean; // hair cap on top of the head
+  variant?: number; // 0 = original texture, 1-5 = recoloured shirt/skin variants (realistic model)
   pants?: string; shoe?: string; // thick trousers + shoes instead of stick legs
 };
 export type ToonPose = {

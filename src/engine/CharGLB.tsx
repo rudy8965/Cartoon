@@ -11,15 +11,17 @@ import { LAYER_CHAR } from "./Stage";
 import { Sign } from "./kit";
 
 const MODEL_H = 1.165;
-// Load once when the module is imported and hold the render until it is ready, so every character instance can clone it synchronously.
+// Load model + recoloured texture variants once at import and hold the render until all are ready.
 let GLB: THREE.Object3D | null = null; let GLB_ERR = "";
+const VARS: Record<number, THREE.Texture> = {};
 const listeners = new Set<() => void>();
 if (typeof window !== "undefined") {
   const gh = delayRender("karakter_utama.glb", { timeoutInMilliseconds: 180000 });
-  new GLTFLoader().load(staticFile("models/karakter_utama.glb"),
-    (g) => { GLB = g.scene; listeners.forEach((f) => f()); setTimeout(() => continueRender(gh), 500); },
-    undefined,
-    (e: any) => { GLB_ERR = String((e && (e.message || e.type)) || e).slice(0, 40); console.error("GLB gagal:", e); continueRender(gh); });
+  let pending = 1 + 5;
+  const done = () => { if (--pending === 0) { listeners.forEach((f) => f()); setTimeout(() => continueRender(gh), 500); } };
+  new GLTFLoader().load(staticFile("models/karakter_utama.glb"), (g) => { GLB = g.scene; done(); }, undefined,
+    (e: any) => { GLB_ERR = String((e && (e.message || e.type)) || e).slice(0, 40); console.error("GLB gagal:", e); done(); });
+  for (let k = 1; k <= 5; k++) new THREE.TextureLoader().load(staticFile(`models/tex/v${k}.jpg`), (t) => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; VARS[k] = t; done(); }, undefined, () => done());
 }
 const wrap = (a: number) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 type Path = { from: V3; to: V3; start?: number; end?: number };
@@ -28,10 +30,10 @@ type Path = { from: V3; to: V3; start?: number; end?: number };
 const ARM: Record<string, (t: number) => [number, number, number, number]> = {
   down: () => [0, 0, 0, 0],
   hips: () => [0.35, 0.0, -0.2, -0.9],
-  wave: (t) => [1.8, 0, -0.5, Math.sin(t * 9) * 0.5],
-  point: () => [1.3, 0, -0.1, 0],
+  wave: (t) => [1.25, -0.1, -0.9, Math.sin(t * 9) * 0.45],
+  point: () => [1.1, 0, -0.1, 0],
   hold: () => [0.2, -0.5, -1.4, 0],
-  up: () => [1.9, 0, -0.5, 0],
+  up: () => [1.2, -0.3, -1.0, 0],
   cross: () => [0.15, -0.45, -1.7, -0.8],
   shrug: () => [0.5, -0.1, -1.0, 0.4],
   drink: () => [0.2, -0.5, -1.4, 0],
@@ -51,13 +53,36 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
   const model = useMemo(() => {
     if (!GLB) return null;
     const c = skClone(GLB) as THREE.Object3D;
+    const variant = spec.variant ?? 0;
     c.traverse((o: any) => {
       if (o.isBone) { bones.current[o.name] = o; rest.current[o.name] = o.position.clone(); }
       if (o.isMesh || o.isSkinnedMesh) {
         o.frustumCulled = false; o.castShadow = true; o.receiveShadow = true; o.layers.set(LAYER_CHAR);
-        if (spec.ghost) { const m = (o.material as THREE.MeshStandardMaterial).clone(); m.color = new THREE.Color("#15151c"); (m as any).map = null; m.roughness = 0.9; o.material = m; }
+        const m = (o.material as THREE.MeshStandardMaterial).clone();
+        if (variant > 0 && VARS[variant]) m.map = VARS[variant];
+        if (spec.ghost) { m.color = new THREE.Color("#0d0d12"); (m as any).map = null; m.roughness = 0.95; (m as any).normalMap = null; }
+        o.material = m;
       }
     });
+    const head = bones.current.Head;
+    if (head) {
+      const add = (o: THREE.Object3D) => { o.layers.set(LAYER_CHAR); head.add(o); return o; };
+      const mat = (c: string) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
+      const hairC = spec.hair ?? "#2a2a2a";
+      if (spec.hat === "flatcap") {
+        const hc = mat(spec.hatColor ?? "#3a3030");
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.092, 0.035, 20), hc); cap.position.set(0, 0.155, 0); add(cap);
+        const brim = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.008, 0.06), hc); brim.position.set(0, 0.138, 0.085); brim.rotation.x = 0.1; add(brim);
+      }
+      if (spec.moustache) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.012, 0.02), mat(hairC)); m.position.set(0, 0.052, 0.085); add(m); }
+      if (spec.beard) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 10), mat(hairC)); b.scale.set(1, 0.8, 0.7); b.position.set(0, 0.03, 0.065); add(b); }
+      if (spec.glasses) { for (const sx of [-1, 1]) { const g = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.003, 8, 18), mat("#1a1a20")); g.position.set(sx * 0.033, 0.09, 0.09); add(g); } const br = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.003, 0.003), mat("#1a1a20")); br.position.set(0, 0.09, 0.09); add(br); }
+      if (spec.ghost) {
+        const wh = new THREE.MeshBasicMaterial({ color: "#eceaf2" });
+        for (const sx of [-1, 1]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 10), wh); e.scale.set(0.8, 1.3, 0.4); e.position.set(sx * 0.03, 0.09, 0.088); add(e); }
+        const sm = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.007, 8, 24, Math.PI), wh); sm.rotation.z = Math.PI; sm.position.set(0, 0.06, 0.09); add(sm);
+      }
+    }
     return c;
   }, [rev]);
 
@@ -102,7 +127,7 @@ export const CharGLB: React.FC<{ spec: ToonSpec; pose?: Omit<ToonPose, "t">; pos
     grp.current.rotation.y = T.walking && (T.dirX || T.dirZ) ? face + 0.5 * wrap(Math.atan2(T.dirX, T.dirZ) - face) : face;
   });
   return (
-    <group ref={grp} position={p} scale={S}>
+    <group ref={grp} position={p} scale={[S * (spec.wide ?? 1), S, S]}>
       {model ? <primitive object={model} /> : null}
       {err ? <Sign lines={["GLB ERR", err]} pos={[0, 0.6, 0]} w={1.0} h={0.5} bg="#800" fg="#fff" /> : null}
       
