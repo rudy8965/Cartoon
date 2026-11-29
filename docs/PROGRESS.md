@@ -92,3 +92,4 @@ Semua lulus QA otomatis dan frame kunci diperiksa Claude.
 - Batasan: webbing kain di ketiak bila lengan terangkat tinggi; wajah tidak bisa berekspresi; model tidak boleh dikaitkan dengan nama orang nyata.
 - Render: ep4 dengan tokoh realistis -> Release `Short4-run13` (QA lulus, 90,60 dtk, 2718 frame). Ep2 dan ep3 belum dirender ulang dengan tokoh ini.
 - Pelajaran CI: repo privat = runner 2 core (gunakan `--concurrency=$(nproc)`); pipe `| tail` menyembunyikan galat (pakai `set -o pipefail`).
+- Render ulang ep2 `Short2-run14` (62,20 dtk) dan ep3 `Short3-run15` (122,37 dtk) dengan tokoh realistis: QA otomatis lulus; frame kunci diperiksa. Ep4: `Short4-run13`.
