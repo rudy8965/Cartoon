@@ -61,7 +61,7 @@ def main():
     sub_path = os.path.join(a.video, "subtitle.json")
     subs = json.load(open(sub_path)) if os.path.exists(sub_path) else []
     if subs:
-        tmp = os.path.join(a.keluar, "_sub")
+        tmp = os.path.join(os.path.dirname(os.path.abspath(a.keluar)), "_sub_" + nama)   # di luar folder hasil
         os.makedirs(tmp, exist_ok=True)
         for p in frame:
             n = int(os.path.basename(p)[2:7])
