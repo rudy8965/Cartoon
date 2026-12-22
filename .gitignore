@@ -1,7 +1,6 @@
-node_modules/
-frames/
-*.mp4
+keluar/
 out/
-ref/
-.DS_Store
-public/*/bed.wav
+frame/
+hasil/
+__pycache__/
+*.pyc

@@ -1,0 +1,83 @@
+name: Render dan rakit video
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Nama folder di video/, misalnya gang_senja_1"
+        required: true
+      bagian:
+        description: "Jumlah potongan render paralel (maks 40)"
+        required: false
+        default: "20"
+      frame_akhir:
+        description: "Kosongkan untuk semua frame; isi angka untuk render sebagian"
+        required: false
+        default: ""
+
+jobs:
+  rencana:
+    runs-on: ubuntu-latest
+    outputs:
+      daftar: ${{ steps.r.outputs.daftar }}
+      total: ${{ steps.r.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: r
+        run: |
+          total=$(cat "video/${{ inputs.video }}/jumlah_frame.txt")
+          if [ -n "${{ inputs.frame_akhir }}" ]; then total=${{ inputs.frame_akhir }}; fi
+          n=${{ inputs.bagian }}
+          daftar=$(python3 -c "import json;print(json.dumps(list(range($n))))")
+          echo "daftar=$daftar" >> "$GITHUB_OUTPUT"
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: rencana
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        i: ${{ fromJson(needs.rencana.outputs.daftar) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Render potongan ${{ matrix.i }}
+        run: |
+          total=${{ needs.rencana.outputs.total }}
+          n=${{ inputs.bagian }}
+          awal=$(( ${{ matrix.i }} * total / n + 1 ))
+          akhir=$(( (${{ matrix.i }} + 1) * total / n ))
+          python -I "video/${{ inputs.video }}/video.py" --awal $awal --akhir $akhir --keluar "$PWD/frame"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frame-${{ matrix.i }}
+          path: frame/
+          retention-days: 3
+
+  rakit:
+    needs: [rencana, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frame-*
+          path: frame
+          merge-multiple: true
+      - name: Rakit (gambar + suara latar + VO + subtitle)
+        run: python -I studio/rakit.py --video "video/${{ inputs.video }}" --frame "$PWD/frame" --keluar "$PWD/hasil"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.video }}-video-dan-sampul
+          path: hasil/

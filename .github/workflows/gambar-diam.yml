@@ -1,0 +1,39 @@
+name: Gambar diam (pratinjau)
+
+on:
+  workflow_dispatch:
+    inputs:
+      skrip:
+        description: "Skrip contoh, misalnya contoh/adegan_gang.py"
+        required: true
+        default: contoh/adegan_gang.py
+      adegan:
+        description: "Nilai ADEGAN (kalau skrip memakainya)"
+        required: false
+        default: lebar
+      persen:
+        description: "Persen ukuran 1080x1920 (100 = penuh)"
+        required: false
+        default: "100"
+
+jobs:
+  gambar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Pasang Blender (bpy)
+        run: pip install -r requirements.txt
+      - name: Render
+        env:
+          ADEGAN: ${{ inputs.adegan }}
+          PERSEN: ${{ inputs.persen }}
+          SAMPEL: "16"
+        run: python -I "${{ inputs.skrip }}" "$PWD/keluar/gambar.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gambar-diam
+          path: keluar/

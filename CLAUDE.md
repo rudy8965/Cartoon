@@ -1,10 +1,13 @@
-# Animated Shorts (made with code)
+# Studio Stickman 3D (repo Cartoon)
 
-This folder makes animated Shorts entirely on this computer: three.js worlds + drawn characters (Remotion), a free Kokoro voice, music made in code.
-The workflow is the skill in `.claude/skills/animated-shorts/SKILL.md`. Read it before doing anything.
+Baca README.md dulu. Aturan kerja untuk video di repo ini:
 
-- Example episode: `episodes/ep1` + `src/ep1` (London's green taxi huts). Copy it for new episodes.
-- Short (9:16): `npx remotion render src/index.ts Short episodes/ep1/out/episode_1.mp4 --codec=h264 --crf=18`
-- Long version (16:9): composition `Long`.
-- Always check stills before rendering: `node scripts/stills.mjs <shot ids>`.
-- New video, new chat.
+1. Pahami narasi, buat storyboard per kalimat (apa yang terlihat, kamera, gerak). Kalimat panjang dipecah jadi beberapa shot.
+2. Setiap shot: satu cahaya hangat yang terlihat, satu objek utama yang detail, tokoh di dunia berlapis
+   (depan, tengah, latar), framing berbeda dari shot sebelumnya.
+3. Tokoh, dunia dan aset untuk video baru dibuat baru; jangan mengubah tokoh/aset yang sudah ada, tambahkan yang baru.
+4. Wajah selalu digambar detail. Semua tokoh selalu ada gerak kepala; latar ikut bergerak; angin sesuai narasi.
+5. Suara latar sinkron dengan kejadian, dibuat saat perakitan di GitHub. Jangan pernah memakai bunyi derak api.
+6. Thumbnail: ilustrasi khusus (bukan potongan video), font Special Elite, tokoh bergaris tepi putih tipis bercahaya.
+7. Kirim gambar pratinjau dulu; commit dan push hanya setelah pemilik setuju.
+8. Mutu minimal setara gaya stickman Render AI, targetnya di atasnya. Bandingkan berdampingan sebelum mengirim.
