@@ -23,6 +23,8 @@ Isi lama repo ini (Remotion + three.js, episode ep1 sampai ep4) disimpan di bran
 | `studio/tokoh.py` | Pembuat tokoh + 5 tokoh: Pak Darmo, Mas Tejo, Bu Narti, Dimas, Mbah Karto. Pose lengan, putar kepala, ekspresi |
 | `studio/bahan.py` | Bahan: plester mengelupas + bata, papan kayu, logam berkarat, kain, langit senja, kabut, garis tepi |
 | `studio/dunia/gang_senja.py` | Dunia 1: Gang Kampung Senja + gerobak bakso, perabot, genangan, sampah, latar musala |
+| `studio/tokoh_desa.py` | Tokoh Desa Kedungsari: Pak Sobri, Bang Udin, Pak Guru Harun, Bu Iyem (rambut/topi baru, kacamata, langkah kaki) + Si Jago (ayam jago 3D) |
+| `studio/dunia/desa_kedungsari.py` | Dunia 2: Desa Kedungsari (rumah kayu genteng, pagar bambu, kandang, sumur, pisang, kelapa, sawah, gunung) + kamar + warung kopi dengan TV |
 | `studio/animasi.py` | Kunci gerak per frame, gerak hidup (napas, kepala, kedip), angin, render rentang frame |
 | `studio/render.py` | Pengaturan render dan kamera |
 | `studio/rakit.py` | Rakit frame + subtitle kalimat utuh 2 baris + suara latar + VO jadi MP4 |
@@ -38,4 +40,5 @@ ADEGAN=sedang PERSEN=50 python -I contoh/adegan_gang.py keluar/sedang.png
 - **Gambar diam (pratinjau):** Actions > Gambar diam (pratinjau) > Run workflow. Hasilnya artifact `gambar-diam`.
 - **Video:** buat folder `video/<nama>/` berisi `video.py` (menerima `--awal --akhir --keluar`),
   `jumlah_frame.txt`, dan bila ada `vo.mp3`, `suara_latar.wav`, `subtitle.json`, `sampul.png`.
+  Bila ada `suara.py` (membuat suara_latar.wav) dan `sampul.py` (render sampul + judul Special Elite), keduanya dijalankan otomatis.
   Lalu Actions > Render dan rakit video, isi nama folder. Hasil: artifact `<nama>-video-dan-sampul`.

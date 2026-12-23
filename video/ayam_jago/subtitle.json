@@ -1,0 +1,37 @@
+[
+ {
+  "mulai": 0.05,
+  "akhir": 5.2,
+  "teks": "Di Desa Kedungsari, ayam jago Pak Sobri selalu berkokok tepat pukul lima pagi."
+ },
+ {
+  "mulai": 5.3,
+  "akhir": 9.55,
+  "teks": "Tapi pagi itu, matahari sudah tinggi dan si jago belum bersuara."
+ },
+ {
+  "mulai": 9.7,
+  "akhir": 13.75,
+  "teks": "Seluruh desa ikut kesiangan, dari tukang sayur sampai Pak Guru."
+ },
+ {
+  "mulai": 13.9,
+  "akhir": 18.2,
+  "teks": "Pak Sobri panik mencari ayamnya ke kandang, sumur, dan atap rumah."
+ },
+ {
+  "mulai": 18.3,
+  "akhir": 21.85,
+  "teks": "Ia akhirnya menemukannya tidur pulas di bangku warung kopi."
+ },
+ {
+  "mulai": 21.95,
+  "akhir": 25.85,
+  "teks": "Di layar televisi, siaran bola semalam masih diputar ulang."
+ },
+ {
+  "mulai": 25.95,
+  "akhir": 30.4,
+  "teks": "Esok paginya, Pak Sobri sendiri yang berkokok membangunkan desa."
+ }
+]
