@@ -26,7 +26,22 @@ Isi lama repo ini (Remotion + three.js, episode ep1 sampai ep4) disimpan di bran
 | `studio/animasi.py` | Kunci gerak per frame, gerak hidup (napas, kepala, kedip), angin, render rentang frame |
 | `studio/render.py` | Pengaturan render dan kamera |
 | `studio/rakit.py` | Rakit frame + subtitle kalimat utuh 2 baris + suara latar + VO jadi MP4 |
-| `contoh/` | `deretan_tokoh.py` (lima tokoh), `adegan_gang.py` (ADEGAN=lebar / sedang / dekat) |
+| `studio/koleksi/` | Koleksi 24 tokoh baru bergaya kartun (kepala bulat, badan kapsul beragam, barang khas pekerjaan). Daftar di `daftar.py`, pembuat di `pembuat.py`, barang di `barang.py`, wajah di `wajah.py`. Lihat `docs/koleksi-tokoh/` |
+| `contoh/` | `deretan_tokoh.py` (lima tokoh), `adegan_gang.py` (ADEGAN=lebar / sedang / dekat), `lembar_koleksi.py` (lembar koleksi tokoh) |
+
+## Koleksi tokoh
+24 tokoh: penjual sate, penjual jamu gendong, polisi lalu lintas, pemadam kebakaran, tukang pos, petugas kebersihan,
+penjual es teh, pilot, koki, tukang cukur, fotografer, pelukis, pak RT, siswa SD, siswi SMA, mahasiswa, pemain bola,
+pesilat, penari tradisional, tukang kayu, petugas listrik, dalang, gamer, sopir angkot.
+```
+from studio.koleksi import buat_tokoh
+t = buat_tokoh("koki", lokasi=(0, 0, 0), arah=20)
+t.kepala(geleng=10)
+t.lengan("kanan", maju=40, keluar=5, siku=60)
+t.tampil_barang(False)
+```
+Lembar: `python -I contoh/lembar_koleksi.py keluar/koleksi` (TOKOH=koki,pilot untuk sebagian). Di GitHub:
+Gambar diam (pratinjau) dengan skrip `contoh/lembar_koleksi.py`.
 
 ## Menjalankan di komputer
 ```
