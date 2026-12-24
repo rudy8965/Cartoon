@@ -98,14 +98,16 @@ def _putar(nama, profil, seg=48, kedalaman=1.0, induk=None):
     return o
 
 
-def _superbola(nama, rx, ry, rz, p=2.6, induk=None, seg=48, ring=32, potong=None):
-    """Bola 'kotak membulat' (superelipsoid). potong(x,y,z) -> True untuk membuang verteks."""
+def _superbola(nama, rx, ry, rz, p=2.6, induk=None, seg=48, ring=32, potong=None, runcing=0.0):
+    """Bola 'kotak membulat' (superelipsoid). potong(x,y,z) -> True untuk membuang verteks.
+    runcing > 0: bagian bawah (dagu) menyempit; runcing < 0: bawah melebar (pipi tembam)."""
     bm = bmesh.new()
     bmesh.ops.create_uvsphere(bm, u_segments=seg, v_segments=ring, radius=1.0)
     for v in bm.verts:
         d = v.co.normalized()
         k = (abs(d.x) ** p + abs(d.y) ** p + abs(d.z) ** p) ** (-1.0 / p)
-        v.co = Vector((d.x * k * rx, d.y * k * ry, d.z * k * rz))
+        f = 1.0 - runcing * max(0.0, -d.z * k) ** 1.5
+        v.co = Vector((d.x * k * rx * f, d.y * k * ry * f, d.z * k * rz))
     if potong is not None:
         buang = [v for v in bm.verts if potong(v.co.x / rx, v.co.y / ry, v.co.z / rz)]
         bmesh.ops.delete(bm, geom=buang, context="VERTS")
@@ -491,7 +493,7 @@ def bahan_badan(nama, resep, ukuran):
     nt.links.new(nz.outputs["Fac"], bp.inputs["Height"])
     nt.links.new(bp.outputs["Normal"], bsdf.inputs["Normal"])
     nt.links.new(c, bsdf.inputs["Base Color"])
-    _rata(m, 0.2)
+    _rata(m, 0.4)
     return m
 
 
@@ -539,7 +541,7 @@ def bahan_kepala(nama, path_wajah, ukuran, warna=(252, 250, 244), skala_wajah=0.
     nt.links.new(img.outputs["Color"], mx.inputs["B"])
     nt.links.new(fak.outputs[0], mx.inputs["Factor"])
     nt.links.new(mx.outputs["Result"], bsdf.inputs["Base Color"])
-    _rata(m, 0.7)
+    _rata(m, 0.88)
     return m
 
 
@@ -552,7 +554,7 @@ class TokohKoleksi:
         self.barang = []
         u = resep.get("ukuran", 1.0)
         anak = resep.get("anak", False)
-        self.lk = resep.get("lebar_kepala", 0.42 if not anak else 0.4) * 1.08 * u
+        self.lk = resep.get("lebar_kepala", 0.42 if not anak else 0.4) * 0.97 * u
         self.tk = self.lk * resep.get("tinggi_kepala", 0.96)
         self.lb = resep.get("lebar_badan", 0.46) * u
         self.tb = resep.get("tinggi_badan", 0.62 if not anak else 0.44) * 1.15 * u
@@ -569,7 +571,9 @@ class TokohKoleksi:
         badan_poros = _kosong(f"{n}_badan", self.akar, (0, 0, alas))
         self.bagian["badan"] = badan_poros
         self._badan(badan_poros)
-        kp = _kosong(f"{n}_kepala", badan_poros, (0, 0, self.tb * 0.9))
+        # kepala duduk di atas bahu, sedikit maju: dagu dan rahang terlihat utuh di depan badan
+        maju = self.lk * 0.42 * 0.45
+        kp = _kosong(f"{n}_kepala", badan_poros, (0, -maju, self.tb + self.tk * 0.5 * 0.18 - 0.012 * self.u))
         self.bagian["kepala"] = kp
         self._kepala(kp)
         for sisi in ("kiri", "kanan"):
@@ -610,7 +614,8 @@ class TokohKoleksi:
         for i in range(N + 1):
             t = i / N                          # 0 bawah .. 1 atas
             sx = 2 * t - 1
-            rr = (max(0.0, 1 - abs(sx) ** p)) ** (1 / p)
+            pp = p if sx < 0 else 2.0            # bagian atas membulat menyempit: kepala duduk seperti bola di atasnya
+            rr = (max(0.0, 1 - abs(sx) ** pp)) ** (1 / pp)
             f = bawah + (atas - bawah) * t
             f *= 1 + buncit * math.exp(-((t - 0.36) / 0.22) ** 2)
             prof.append((L * rr * f, T * t))
@@ -626,7 +631,7 @@ class TokohKoleksi:
         mk = max(bawah, atas) * (1 + buncit)
         ukuran = (2 * L * mk, 2 * L * 0.78 * mk, T)
         _bahan(o, bahan_badan(self.nama, r, ukuran))
-        _garis(o, 0.017 * self.u)
+        _garis(o, 0.026 * self.u)
         self.bagian["badan_mesh"] = o
         if r.get("tipe") == "bungkuk":
             induk.rotation_euler = (math.radians(9), 0, 0)
@@ -635,22 +640,73 @@ class TokohKoleksi:
         r = self.r
         lk, tk = self.lk, self.tk
         rx, ry, rz = lk / 2, lk * 0.44, tk / 2
-        o = _superbola(f"{self.nama}_kepala_mesh", rx, ry, rz, p=r.get("bentuk_kepala", 2.0), induk=induk)
+        o = _superbola(f"{self.nama}_kepala_mesh", rx, ry, rz, p=r.get("bentuk_kepala", 2.0), induk=induk,
+                       runcing=r.get("runcing", 0.0), seg=64, ring=48)
         o.location = (0, 0, rz * 0.82)
         path = W.simpan(self.nama, W.Muka(**r.get("muka", {})))
         _bahan(o, bahan_kepala(self.nama, path, (2 * rx, 2 * ry, 2 * rz), skala_wajah=0.88))
-        _garis(o, 0.02 * self.u)
+        _garis(o, 0.028 * self.u)
         self.bagian["kepala_mesh"] = o
+        self._cincin_kepala(induk, rx, ry, rz, r.get("bentuk_kepala", 2.0), r.get("runcing", 0.0))
         self.pusat_kepala = Vector((0, 0, rz * 0.82))
         if r.get("telinga", True) and r.get("topi") not in ("kerudung", "helm_pemadam"):
-            tel = polos("telinga", (118, 116, 116), kuat=0.3)
+            tel = polos("telinga", (128, 128, 130), kuat=0.45)
             for s in (-1, 1):
-                t = _bola(f"{self.nama}_telinga", rz * 0.2, (s * rx * 0.98, ry * 0.05, rz * 0.78), induk,
-                          skala=(0.55, 0.9, 1.0))
+                t = _bola(f"{self.nama}_telinga", rz * 0.24, (s * (rx + rz * 0.16), ry * 0.05, rz * 0.8), induk,
+                          skala=(0.55, 0.85, 1.0))
                 _bahan(t, tel)
-                _garis(t, 0.008 * self.u)
+                _garis(t, 0.012 * self.u)
         self._rambut(induk, rx, ry, rz)
         self._topi(induk, rx, ry, rz)
+
+    def _cincin_kepala(self, induk, rx, ry, rz, p, runcing):
+        """Garis tepi hitam melingkar penuh di sekeliling kepala (sampai bawah dagu), seperti gambar
+        kartun: cincin pipih di bidang tengah kepala, menghadap depan, ikut gerak kepala."""
+        tebal = 0.026 * self.u
+        n = 128
+        luar, dalam = [], []
+        for i in range(n):
+            a = 2 * math.pi * i / n
+            cx, cz = math.cos(a), math.sin(a)
+            k = (abs(cx) ** p + abs(cz) ** p) ** (-1.0 / p)
+            x, z = cx * k, cz * k
+            f = 1.0 - runcing * max(0.0, -z) ** 1.5
+            px, pz = x * rx * f, z * rz
+            # normal kasar keluar
+            nl = math.hypot(px / (rx * rx), pz / (rz * rz)) or 1.0
+            nx, nz = px / (rx * rx) / nl, pz / (rz * rz) / nl
+            dalam.append((px - nx * 0.004, pz - nz * 0.004))
+            luar.append((px + nx * tebal, pz + nz * tebal))
+        bm = bmesh.new()
+        vd = [bm.verts.new((x, 0, z)) for x, z in dalam]
+        vl = [bm.verts.new((x, 0, z)) for x, z in luar]
+        for i in range(n):
+            j = (i + 1) % n
+            # hanya bagian bawah (pipi sampai dagu); bagian atas sudah bergaris lewat rambut/topi
+            zi = math.sin(2 * math.pi * i / n)
+            zj = math.sin(2 * math.pi * j / n)
+            if zi > 0.3 or zj > 0.3:
+                continue
+            bm.faces.new((vd[i], vd[j], vl[j], vl[i]))
+        me = bpy.data.meshes.new(f"{self.nama}_cincin_kepala")
+        bm.to_mesh(me)
+        bm.free()
+        o = _obj(f"{self.nama}_cincin_kepala", me, induk)
+        o.location = (0, -ry * 0.55, rz * 0.82)   # di depan bidang tengah: tidak tertutup badan
+        m = bahan._cache.get("kol_cincin")
+        if m is None:
+            m = bpy.data.materials.new("kol_cincin")
+            m.use_nodes = True
+            nt = m.node_tree
+            nt.nodes.clear()
+            out = nt.nodes.new("ShaderNodeOutputMaterial")
+            em = nt.nodes.new("ShaderNodeEmission")
+            em.inputs["Color"].default_value = bahan._srgb((24, 16, 14))
+            nt.links.new(em.outputs["Emission"], out.inputs["Surface"])
+            bahan._cache["kol_cincin"] = m
+        o.data.materials.append(m)
+        o.visible_shadow = False
+        self.bagian["cincin_kepala"] = o
 
     def _rambut(self, induk, rx, ry, rz):
         r = self.r
@@ -660,7 +716,7 @@ class TokohKoleksi:
         if jenis == "samping":
             # tua: rambut (uban) hanya di samping dan belakang, atas botak
             warna = r.get("warna_rambut", (160, 158, 156))
-            h = _superbola(f"{self.nama}_rambut_samping", rx * 1.04, ry * 1.08, rz * 1.04, p=2.0, induk=induk,
+            h = _superbola(f"{self.nama}_rambut_samping", rx * 1.04, ry * 1.08, rz * 1.04, p=r.get("bentuk_kepala", 2.0), induk=induk,
                            potong=lambda x, y, z: z > 0.35 or z < -0.35 or (y < 0.1 and abs(x) < 0.82),
                            seg=128, ring=96)
             h.location = (0, 0, rz * 0.82)
@@ -675,7 +731,7 @@ class TokohKoleksi:
         # garis rambut per arah: depan (dahi), pelipis (samping), belakang; + rumbai bergerigi
         gaya = {
             "pendek": (0.5, 0.12, -0.25, 0.0, 0), "cepak": (0.74, 0.46, 0.05, 0.0, 0),
-            "jambul": (0.55, 0.2, -0.2, 0.0, 0), "keriting": (0.42, 0.05, -0.3, 0.0, 0),
+            "jambul": (0.55, 0.2, -0.2, 0.0, 0), "keriting": (0.32, -0.05, -0.35, 0.0, 0),
             "poni": (0.2, 0.02, -0.3, 0.0, 0), "belah": (0.46, 0.1, -0.25, 0.0, 0),
             "sanggul": (0.48, -0.25, -0.35, 0.0, 0), "kuncir": (0.46, -0.2, -0.3, 0.0, 0),
             "panjang": (0.34, -0.85, -0.9, 0.0, 0), "uban": (0.6, 0.15, -0.2, 0.03, 10),
@@ -697,7 +753,7 @@ class TokohKoleksi:
             return z < batas
 
         tebal = 1.035 if jenis != "cepak" else 1.02
-        h = _superbola(f"{self.nama}_rambut", rx * tebal, ry * (tebal + 0.04), rz * tebal, p=2.0, induk=induk,
+        h = _superbola(f"{self.nama}_rambut", rx * tebal, ry * (tebal + 0.04), rz * tebal, p=r.get("bentuk_kepala", 2.0), induk=induk,
                        potong=potong, seg=160, ring=110)
         h.location = (0, ry * 0.01, cz + rz * 0.015)
         sol = h.modifiers.new("tebal", "SOLIDIFY")
@@ -708,13 +764,14 @@ class TokohKoleksi:
         if jenis == "keriting":
             import random
             rnd = random.Random(7)
-            for i in range(46):
+            for i in range(140):
                 a = rnd.uniform(0, 2 * math.pi)
-                el = rnd.uniform(0.1, 1.35)
+                el = rnd.uniform(0.0, 1.45)
                 d = Vector((math.cos(a) * math.sin(el), math.sin(a) * math.sin(el), math.cos(el)))
-                if d.y < -0.35 and d.z < 0.55:
+                if d.y < -0.3 and d.z < 0.45:
                     continue
-                k = (abs(d.x) ** 2.7 + abs(d.y) ** 2.7 + abs(d.z) ** 2.7) ** (-1 / 2.7)
+                pk_ = r.get("bentuk_kepala", 2.0)
+                k = (abs(d.x) ** pk_ + abs(d.y) ** pk_ + abs(d.z) ** pk_) ** (-1 / pk_)
                 p = Vector((d.x * k * rx * 1.08, d.y * k * ry * 1.1, d.z * k * rz * 1.08 + cz))
                 b = _bola(f"{self.nama}_ikal", rz * rnd.uniform(0.2, 0.26), p, induk)
                 _bahan(b, mat)
@@ -740,7 +797,7 @@ class TokohKoleksi:
                 pita = _bola(f"{self.nama}_pita", rz * 0.11, (s * rx * 0.96, ry * 0.4, cz - rz * 0.28), induk)
                 _bahan(pita, polos("pita_rambut", r.get("warna_pita", (220, 60, 80))))
         if jenis == "panjang":
-            b = _superbola(f"{self.nama}_rambut_bawah", rx * 1.05, ry * 0.7, rz * 0.75, p=2.4, induk=induk,
+            b = _superbola(f"{self.nama}_rambut_bawah", rx * 1.05, ry * 0.7, rz * 0.75, p=r.get("bentuk_kepala", 2.0), induk=induk,
                            potong=lambda x, y, z: y < -0.1)
             b.location = (0, ry * 0.45, cz - rz * 0.7)
             _bahan(b, mat)
@@ -843,7 +900,8 @@ class TokohKoleksi:
             o.name = f"{n}_ikat"
             o.parent = induk
             o.location = (0, 0, cz + rz * 0.55)
-            o.scale = (rx * 0.86, ry * 0.9, rx * 0.86)
+            k_ = 0.86 + 0.12 * min(1.0, (pkp - 2.0) / 1.4)
+            o.scale = (rx * k_, ry * (k_ + 0.04), rx * k_)
             for pg in o.data.polygons:
                 pg.use_smooth = True
             g(_bahan(o, mat))
@@ -887,14 +945,14 @@ class TokohKoleksi:
         pb = 0.24 * u * (0.78 if self.r.get("anak") else 1)
         mg = polos("anggota_gelap", self.r.get("warna_lengan", GELAP), kuat=0.15)
         atas = _tabung(f"{self.nama}_lengan_atas_{sisi}", 0.0125 * u, pa, bahu)
-        _garis(_bahan(atas, mg), 0.008 * u)
+        _garis(_bahan(atas, mg), 0.011 * u)
         siku = _kosong(f"{self.nama}_siku_{sisi}", bahu, (0, 0, -pa))
         bawah = _tabung(f"{self.nama}_lengan_bawah_{sisi}", 0.012 * u, pb, siku)
-        _garis(_bahan(bawah, mg), 0.008 * u)
+        _garis(_bahan(bawah, mg), 0.011 * u)
         tangan = _kosong(f"{self.nama}_tangan_{sisi}", siku, (0, 0, -pb))
         mt = polos("tangan", self.r.get("warna_tangan", (60, 56, 54)), kuat=0.2)
         t = _bola(f"{self.nama}_telapak_{sisi}", 0.036 * u, (0, -0.006 * u, -0.026 * u), tangan, skala=(0.9, 0.85, 1.05))
-        _garis(_bahan(t, mt), 0.008 * u)
+        _garis(_bahan(t, mt), 0.011 * u)
         jp = _bola(f"{self.nama}_jempol_{sisi}", 0.015 * u, (s * 0.022 * u, -0.026 * u, -0.012 * u), tangan,
                    skala=(1.0, 1.0, 1.3))
         _garis(_bahan(jp, mt), 0.006 * u)
@@ -902,7 +960,7 @@ class TokohKoleksi:
         if self.r.get("lengan_baju"):
             lb_ = _tabung(f"{self.nama}_lengan_baju_{sisi}", 0.05 * u, 0.09 * u, bahu, r2=0.045 * u)
             lb_.location = (0, 0, 0.03 * u)
-            _garis(_bahan(lb_, polos(f"lengan_baju_{self.nama}", self.r["lengan_baju"])), 0.008 * u)
+            _garis(_bahan(lb_, polos(f"lengan_baju_{self.nama}", self.r["lengan_baju"])), 0.011 * u)
         self.bagian[f"bahu_{sisi}"] = bahu
         self.bagian[f"siku_{sisi}"] = siku
         self.bagian[f"tangan_{sisi}"] = tangan
@@ -915,10 +973,10 @@ class TokohKoleksi:
         panjang = self.pk + self.tb * 0.08
         mg = polos("kaki_gelap", self.r.get("warna_kaki", GELAP), kuat=0.15)
         paha = _tabung(f"{self.nama}_paha_{sisi}", 0.0135 * u, panjang * 0.5, pinggul)
-        _garis(_bahan(paha, mg), 0.008 * u)
+        _garis(_bahan(paha, mg), 0.011 * u)
         lutut = _kosong(f"{self.nama}_lutut_{sisi}", pinggul, (0, 0, -panjang * 0.5))
         betis = _tabung(f"{self.nama}_betis_{sisi}", 0.013 * u, panjang * 0.5, lutut)
-        _garis(_bahan(betis, mg), 0.008 * u)
+        _garis(_bahan(betis, mg), 0.011 * u)
         kaki = _kosong(f"{self.nama}_kaki_{sisi}", lutut, (0, 0, -panjang * 0.5))
         wsep = self.r.get("sepatu", (50, 40, 36))
         jenis = self.r.get("alas_kaki", "sepatu")
@@ -935,7 +993,7 @@ class TokohKoleksi:
         else:
             sp = _bola(f"{self.nama}_sepatu_{sisi}", 0.062 * u, (s * 0.01, -0.05 * u, -0.05 * u), kaki,
                        skala=(0.82, 1.65, 0.5))
-            _garis(_bahan(sp, polos(f"sepatu_{wsep}", wsep, kasar=0.45)), 0.008 * u)
+            _garis(_bahan(sp, polos(f"sepatu_{wsep}", wsep, kasar=0.45)), 0.011 * u)
             sol = _kotak(f"{self.nama}_sol_{sisi}", (0.1 * u, 0.2 * u, 0.02 * u), (s * 0.01, -0.05 * u, -0.073 * u),
                          kaki, bevel=0.45)
             _garis(_bahan(sol, polos("sol", self.r.get("sol", (245, 242, 236)))), 0.006 * u)
@@ -962,7 +1020,7 @@ class TokohKoleksi:
             elif j == "handuk":
                 o = _putar(f"{n}_handuk", [(L * 0.62, T * 0.98), (L * 0.78, T * 0.92), (L * 0.82, T * 0.82),
                                            (L * 0.6, T * 0.86), (L * 0.55, T * 0.95)], seg=40, kedalaman=0.85, induk=induk)
-                _garis(_bahan(o, polos(f"handuk_{a[1]}", a[1])), 0.008 * u)
+                _garis(_bahan(o, polos(f"handuk_{a[1]}", a[1])), 0.011 * u)
                 ujung = _kotak(f"{n}_ujung_handuk", (0.1 * u, 0.03 * u, T * 0.35), (L * 0.4, -L * 0.72, T * 0.68), induk,
                                bevel=0.3)
                 ujung.rotation_euler = (math.radians(-8), 0, math.radians(4))
@@ -1013,7 +1071,7 @@ class TokohKoleksi:
             elif j == "sarung_pinggang":
                 o = _putar(f"{n}_sarung_ikat", [(L * 1.0, T * 0.4), (L * 1.06, T * 0.3), (L * 1.02, T * 0.22),
                                                 (L * 0.9, T * 0.3)], seg=48, kedalaman=0.8, induk=induk)
-                _garis(_bahan(o, polos(f"sarung_{a[1]}", a[1])), 0.008 * u)
+                _garis(_bahan(o, polos(f"sarung_{a[1]}", a[1])), 0.011 * u)
 
     # ---------------- barang di tangan
     def _pegang(self, sisi, objek, offset=(0, 0, 0)):
@@ -1094,7 +1152,7 @@ def bahan_batik_topi(nama, rgb):
     S = _Simpul(nt, (0.5, 0.5, 0.5))
     c = _motif(S, rgb, ("batik", (214, 170, 90), 9.0))
     nt.links.new(c, bsdf.inputs["Base Color"])
-    _rata(m, 0.2)
+    _rata(m, 0.4)
     return m
 
 

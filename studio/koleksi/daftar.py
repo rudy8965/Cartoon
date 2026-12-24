@@ -318,3 +318,38 @@ DETAIL = {
 }
 for _n, _d in DETAIL.items():
     DAFTAR[_n]["wilayah"] = list(DAFTAR[_n].get("wilayah", [])) + _d
+
+# Kepala per tokoh (diukur dari lembar Render AI: kepala lebih lebar daripada tinggi,
+# lebar:tinggi sekitar 1,15-1,3; dagu bulat utuh; duduk di atas badan).
+# tinggi_kepala = tinggi/lebar, bentuk 2 = bulat .. 3 = kotak membulat, runcing kecil = dagu agak lancip.
+KEPALA = {
+    "penjual_sate": dict(lebar_kepala=0.47, tinggi_kepala=0.78, bentuk_kepala=2.3),
+    "penjual_jamu": dict(lebar_kepala=0.42, tinggi_kepala=0.84, bentuk_kepala=2.1),
+    "polisi_lalu_lintas": dict(lebar_kepala=0.44, tinggi_kepala=0.82, bentuk_kepala=2.7),
+    "pemadam_kebakaran": dict(lebar_kepala=0.47, tinggi_kepala=0.78, bentuk_kepala=2.5),
+    "tukang_pos": dict(lebar_kepala=0.42, tinggi_kepala=0.86, bentuk_kepala=2.2),
+    "petugas_kebersihan": dict(lebar_kepala=0.4, tinggi_kepala=0.86, bentuk_kepala=2.1, runcing=0.08),
+    "penjual_es_teh": dict(lebar_kepala=0.4, tinggi_kepala=0.84, bentuk_kepala=2.0),
+    "pilot": dict(lebar_kepala=0.43, tinggi_kepala=0.86, bentuk_kepala=2.6),
+    "koki": dict(lebar_kepala=0.5, tinggi_kepala=0.76, bentuk_kepala=2.3),
+    "tukang_cukur": dict(lebar_kepala=0.41, tinggi_kepala=0.88, bentuk_kepala=2.2, runcing=0.08),
+    "fotografer": dict(lebar_kepala=0.47, tinggi_kepala=0.84, bentuk_kepala=2.0),
+    "pelukis": dict(lebar_kepala=0.41, tinggi_kepala=0.86, bentuk_kepala=2.2, runcing=0.06),
+    "pak_rt": dict(lebar_kepala=0.48, tinggi_kepala=0.78, bentuk_kepala=2.8),
+    "siswa_sd": dict(lebar_kepala=0.44, tinggi_kepala=0.84, bentuk_kepala=2.0),
+    "siswi_sma": dict(lebar_kepala=0.41, tinggi_kepala=0.86, bentuk_kepala=2.0, runcing=0.06),
+    "mahasiswa": dict(lebar_kepala=0.43, tinggi_kepala=0.84, bentuk_kepala=2.6),
+    "pemain_bola": dict(lebar_kepala=0.41, tinggi_kepala=0.88, bentuk_kepala=2.2, runcing=0.08),
+    "pesilat": dict(lebar_kepala=0.43, tinggi_kepala=0.82, bentuk_kepala=2.8),
+    "penari": dict(lebar_kepala=0.4, tinggi_kepala=0.86, bentuk_kepala=2.0),
+    "tukang_kayu": dict(lebar_kepala=0.48, tinggi_kepala=0.78, bentuk_kepala=2.6),
+    "petugas_listrik": dict(lebar_kepala=0.43, tinggi_kepala=0.82, bentuk_kepala=2.0),
+    "dalang": dict(lebar_kepala=0.44, tinggi_kepala=0.86, bentuk_kepala=2.2),
+    "gamer": dict(lebar_kepala=0.48, tinggi_kepala=0.8, bentuk_kepala=2.0),
+    "sopir_angkot": dict(lebar_kepala=0.46, tinggi_kepala=0.8, bentuk_kepala=2.3),
+}
+for _n, _k in KEPALA.items():
+    DAFTAR[_n].update(_k)
+    DAFTAR[_n].setdefault("runcing", 0.0)
+    if "runcing" not in _k:
+        DAFTAR[_n]["runcing"] = 0.0
