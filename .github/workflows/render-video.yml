@@ -46,6 +46,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Pustaka EGL (compositor Blender butuh konteks GPU perangkat lunak)
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
       - run: pip install -r requirements.txt
       - name: Render potongan ${{ matrix.i }}
         run: |
@@ -60,8 +62,33 @@ jobs:
           path: frame/
           retention-days: 3
 
+  sampul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Pustaka EGL (compositor Blender butuh konteks GPU perangkat lunak)
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1-mesa-dri
+      - run: pip install -r requirements.txt
+      - name: Render sampul (ilustrasi khusus, bila video punya sampul.py)
+        run: |
+          mkdir -p sampul_mentah
+          if [ -f "video/${{ inputs.video }}/sampul.py" ]; then
+            python -I "video/${{ inputs.video }}/sampul.py" --render "$PWD/sampul_mentah"
+          else
+            echo "tidak ada sampul.py" > sampul_mentah/kosong.txt
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sampul-mentah
+          path: sampul_mentah/
+          retention-days: 3
+
   rakit:
-    needs: [rencana, render]
+    needs: [rencana, render, sampul]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +102,20 @@ jobs:
           pattern: frame-*
           path: frame
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: sampul-mentah
+          path: sampul_mentah
+      - name: Suara latar (bila video punya suara.py)
+        run: |
+          if [ -f "video/${{ inputs.video }}/suara.py" ]; then python -I "video/${{ inputs.video }}/suara.py"; fi
+      - name: Sampul dengan judul font Special Elite dan garis tepi putih
+        run: |
+          if [ -f sampul_mentah/penuh.png ]; then
+            mkdir -p aset/font
+            curl -fsSL -o aset/font/SpecialElite-Regular.ttf https://github.com/google/fonts/raw/main/apache/specialelite/SpecialElite-Regular.ttf
+            python -I "video/${{ inputs.video }}/sampul.py" --teks "$PWD/sampul_mentah" aset/font/SpecialElite-Regular.ttf "video/${{ inputs.video }}/sampul.png"
+          fi
       - name: Rakit (gambar + suara latar + VO + subtitle)
         run: python -I studio/rakit.py --video "video/${{ inputs.video }}" --frame "$PWD/frame" --keluar "$PWD/hasil"
       - uses: actions/upload-artifact@v4
